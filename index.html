@@ -1,0 +1,3413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Administrasi Laboratorium IPA - SMK Negeri Kudu</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #1a56db;
+    --primary-dark: #1245b8;
+    --primary-light: #3b7af5;
+    --primary-xlight: #e8f0fe;
+    --secondary: #0ea5e9;
+    --accent: #06b6d4;
+    --white: #ffffff;
+    --bg: #f0f6ff;
+    --bg2: #e8f0fe;
+    --text: #0f2040;
+    --text2: #3b5070;
+    --text3: #6b87a8;
+    --border: #c7d9f5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --shadow: 0 4px 24px rgba(26,86,219,0.10);
+    --shadow2: 0 2px 8px rgba(26,86,219,0.08);
+    --sidebar-w: 270px;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ========== SIDEBAR ========== */
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: linear-gradient(160deg, #0d2d6b 0%, #1a56db 60%, #1e6fd4 100%);
+    z-index: 200;
+    display: flex; flex-direction: column;
+    transition: transform 0.32s cubic-bezier(.77,0,.18,1);
+    box-shadow: 4px 0 24px rgba(26,86,219,0.18);
+  }
+  #sidebar.closed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+
+  .sidebar-logo {
+    padding: 28px 24px 16px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+  }
+  .logo-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff; flex-shrink: 0;
+  }
+  .logo-text { line-height: 1.2; }
+  .logo-text .title { font-size: 13px; font-weight: 700; color: #fff; }
+  .logo-text .sub { font-size: 10.5px; color: rgba(255,255,255,0.65); font-weight: 400; }
+
+  .sidebar-nav { flex: 1; padding: 14px 0; overflow-y: auto; }
+  .sidebar-nav::-webkit-scrollbar { width: 4px; }
+  .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+  .nav-section { padding: 8px 16px 4px; font-size: 10px; font-weight: 700;
+    color: rgba(255,255,255,0.45); letter-spacing: 1.2px; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 20px; cursor: pointer;
+    color: rgba(255,255,255,0.75); font-size: 13.5px; font-weight: 500;
+    border-radius: 0; transition: all 0.18s; margin: 1px 10px; border-radius: 9px;
+    position: relative;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.10); color: #fff; }
+  .nav-item.active {
+    background: rgba(255,255,255,0.18); color: #fff; font-weight: 600;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+    width: 4px; height: 60%; background: #7dd3fc; border-radius: 0 4px 4px 0;
+  }
+  .nav-item i { width: 20px; text-align: center; font-size: 15px; }
+  .nav-badge {
+    margin-left: auto; background: #ef4444; color: #fff;
+    font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 20px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px 20px;
+    border-top: 1px solid rgba(255,255,255,0.10);
+    font-size: 11px; color: rgba(255,255,255,0.45);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-footer i { font-size: 13px; }
+
+  /* ========== MAIN ========== */
+  #main {
+    margin-left: var(--sidebar-w);
+    transition: margin-left 0.32s cubic-bezier(.77,0,.18,1);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  #main.expanded { margin-left: 0; }
+
+  /* ========== TOPBAR ========== */
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 0 28px; height: 64px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow2);
+  }
+  .toggle-btn {
+    width: 38px; height: 38px; border-radius: 9px;
+    background: var(--primary-xlight); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--primary); font-size: 17px; transition: all 0.18s;
+    flex-shrink: 0;
+  }
+  .toggle-btn:hover { background: var(--primary); color: #fff; }
+  .topbar-title { font-size: 16px; font-weight: 700; color: var(--text); flex: 1; }
+  .topbar-title span { color: var(--primary); }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .topbar-date { font-size: 12px; color: var(--text3); }
+  .topbar-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 14px; font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* ========== CONTENT ========== */
+  .content { flex: 1; padding: 28px; }
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* ========== PAGE HEADER ========== */
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .page-header h2 {
+    font-size: 22px; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .page-header h2 i { color: var(--primary); font-size: 20px; }
+  .page-header p { font-size: 13px; color: var(--text3); margin-top: 2px; }
+  .btn {
+    padding: 9px 18px; border-radius: 9px; border: none; cursor: pointer;
+    font-size: 13px; font-weight: 600; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px; transition: all 0.18s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,86,219,0.3); }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-xlight); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #059669; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-sm { padding: 5px 11px; font-size: 11.5px; border-radius: 7px; }
+
+  /* ========== CARDS ========== */
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 22px;
+    box-shadow: var(--shadow2);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-header h3 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .card-header .actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ========== STATS CARDS ========== */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 20px; border: 1px solid var(--border);
+    box-shadow: var(--shadow2); position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .stat-card::after {
+    content: ''; position: absolute; right: -20px; top: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    background: currentColor; opacity: 0.06;
+  }
+  .stat-icon {
+    width: 44px; height: 44px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; margin-bottom: 12px;
+  }
+  .stat-value { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+  .stat-label { font-size: 12.5px; color: var(--text3); margin-top: 4px; }
+  .stat-change { font-size: 11.5px; font-weight: 600; margin-top: 6px; }
+  .stat-change.up { color: var(--success); }
+  .stat-change.down { color: var(--danger); }
+
+  /* ========== TABLE ========== */
+  .table-wrap { overflow-x: auto; border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--primary-xlight); }
+  thead th {
+    padding: 11px 14px; text-align: left;
+    font-weight: 700; color: var(--primary); font-size: 12px;
+    white-space: nowrap; border-bottom: 2px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: #f7faff; }
+  tbody td { padding: 10px 14px; color: var(--text2); vertical-align: middle; }
+  tbody tr:last-child { border-bottom: none; }
+
+  /* ========== BADGES ========== */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11.5px; font-weight: 600;
+  }
+  .badge-success { background: #d1fae5; color: #065f46; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-info { background: #dbeafe; color: #1e40af; }
+  .badge-secondary { background: #f1f5f9; color: #475569; }
+
+  /* ========== FORM ========== */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12.5px; font-weight: 600; color: var(--text2); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 9px 13px; border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13px; font-family: inherit; color: var(--text);
+    background: var(--white); transition: border-color 0.18s, box-shadow 0.18s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,0.10);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .form-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* ========== PROGRESS BAR ========== */
+  .progress-bar { height: 8px; background: var(--bg2); border-radius: 20px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 20px; transition: width 0.5s ease; }
+  .progress-fill.green { background: linear-gradient(90deg, #10b981, #34d399); }
+  .progress-fill.yellow { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .progress-fill.red { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+  /* ========== DASHBOARD SPECIFIC ========== */
+  .dashboard-section {
+    background: var(--white); border-radius: var(--radius);
+    border: 1px solid var(--border); overflow: hidden;
+    box-shadow: var(--shadow2); margin-bottom: 20px;
+  }
+  .dashboard-section-header {
+    padding: 14px 20px; background: linear-gradient(90deg, var(--primary-xlight), #fff);
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none; border-bottom: 1px solid var(--border);
+    transition: background 0.18s;
+  }
+  .dashboard-section-header:hover { background: linear-gradient(90deg, #d6e4ff, #f0f6ff); }
+  .dashboard-section-header h3 {
+    font-size: 14px; font-weight: 700; color: var(--primary);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dashboard-section-body { padding: 18px 20px; }
+  .dashboard-section-body.hidden { display: none; }
+  .toggle-icon { transition: transform 0.25s; color: var(--primary); }
+  .toggle-icon.rotated { transform: rotate(-90deg); }
+
+  /* ========== NOTIFICATION ========== */
+  .notif {
+    position: fixed; top: 80px; right: 24px; z-index: 9999;
+    padding: 13px 20px; border-radius: 11px; font-size: 13.5px; font-weight: 600;
+    color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+    display: flex; align-items: center; gap: 10px;
+    animation: slideIn 0.3s ease; min-width: 260px;
+  }
+  .notif.success { background: var(--success); }
+  .notif.error { background: var(--danger); }
+  .notif.info { background: var(--primary); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* ========== MODAL ========== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal {
+    background: var(--white); border-radius: 16px; padding: 28px;
+    min-width: 340px; max-width: 550px; width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: slideUp 0.25s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-header h3 { font-size: 17px; font-weight: 700; color: var(--text); }
+  .modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; cursor: pointer;
+    background: var(--bg); color: var(--text3); font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .modal-close:hover { background: #fee2e2; color: var(--danger); }
+
+  /* ========== SEARCH BAR ========== */
+  .search-bar {
+    position: relative; flex: 1;
+  }
+  .search-bar input {
+    width: 100%; padding: 8px 14px 8px 36px;
+    border: 1.5px solid var(--border); border-radius: 9px;
+    font-size: 13px; font-family: inherit; background: var(--bg);
+    color: var(--text); outline: none; transition: all 0.18s;
+  }
+  .search-bar input:focus { border-color: var(--primary); background: var(--white); box-shadow: 0 0 0 3px rgba(26,86,219,0.08); }
+  .search-bar i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 13px; }
+
+  /* ========== PRINT STYLES ========== */
+  @media print {
+    #sidebar, .topbar, .btn, .toggle-btn, .form-actions { display: none !important; }
+    #main { margin-left: 0 !important; }
+    .content { padding: 0 !important; }
+    body { background: white !important; }
+    .card, .dashboard-section { box-shadow: none !important; border: 1px solid #ddd !important; }
+    .dashboard-section-body.hidden { display: block !important; }
+    .page { display: block !important; }
+    .page:not(.active) { display: none !important; }
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 768px) {
+    :root { --sidebar-w: 260px; }
+    .content { padding: 16px; }
+    .topbar { padding: 0 16px; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    #main { margin-left: 0; }
+    #sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+    #sidebar.open { transform: translateX(0); }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ========== STOCK INDICATOR ========== */
+  .stock-low { color: var(--danger); font-weight: 700; }
+  .stock-medium { color: var(--warning); font-weight: 700; }
+  .stock-good { color: var(--success); font-weight: 700; }
+
+  /* ========== CALENDAR ========== */
+  .calendar-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  }
+  .cal-header { font-size: 11px; font-weight: 700; color: var(--primary); text-align: center; padding: 6px; }
+  .cal-day {
+    padding: 8px 4px; text-align: center; font-size: 12px; border-radius: 8px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .cal-day:hover { background: var(--primary-xlight); }
+  .cal-day.today { background: var(--primary); color: #fff; font-weight: 700; }
+  .cal-day.has-event { background: #dbeafe; color: var(--primary); font-weight: 600; }
+  .cal-day.empty { color: #ccc; }
+
+  /* ========== CHART BARS ========== */
+  .mini-chart { display: flex; align-items: flex-end; gap: 6px; height: 60px; }
+  .bar { flex: 1; background: var(--primary-light); border-radius: 4px 4px 0 0;
+    transition: height 0.5s ease; opacity: 0.8; }
+  .bar:hover { opacity: 1; }
+
+  /* Overlay for mobile */
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 150; }
+  @media (max-width: 768px) { #overlay.active { display: block; } }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+    border-radius: 6px; font-size: 11px; font-weight: 600; }
+  .tag-blue { background: #dbeafe; color: #1e40af; }
+  .tag-green { background: #d1fae5; color: #065f46; }
+  .tag-red { background: #fee2e2; color: #991b1b; }
+  .tag-yellow { background: #fef3c7; color: #92400e; }
+
+  .info-row { display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .label { color: var(--text3); }
+  .info-row .value { font-weight: 600; color: var(--text); }
+
+  #copyright {
+    position: fixed; bottom: 12px; left: 16px;
+    font-size: 11px; color: rgba(255,255,255,0.5);
+    z-index: 300; pointer-events: none;
+  }
+  #sidebar.closed + #copyright { display: none; }
+  .copyright-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    text-align: center; padding: 6px;
+    background: var(--white); border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--text3); z-index: 50;
+  }
+  .content { padding-bottom: 36px; }
+.logo-icon1 {    width: 46px; height: 46px; border-radius: 12px;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: #fff; flex-shrink: 0;
+}
+
+/* ========== LOGIN SCREEN ========== */
+#login-screen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #0d2d6b 0%, #1a56db 50%, #0ea5e9 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+#login-screen.hidden { display: none; }
+
+.login-bg-pattern {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.login-bg-pattern::before {
+  content: ''; position: absolute;
+  width: 600px; height: 600px; border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  top: -200px; right: -150px;
+}
+.login-bg-pattern::after {
+  content: ''; position: absolute;
+  width: 400px; height: 400px; border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  bottom: -100px; left: -100px;
+}
+
+.login-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 24px; padding: 44px 40px;
+  width: 100%; max-width: 420px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.3);
+  position: relative; z-index: 1;
+  animation: loginSlideUp 0.4s cubic-bezier(.22,.68,0,1.2);
+}
+@keyframes loginSlideUp {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.login-logo {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px; padding-bottom: 24px;
+  border-bottom: 1.5px solid var(--border);
+}
+.login-logo-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; overflow: hidden;
+}
+.login-logo-icon img { width: 48px; height: 48px; object-fit: contain; }
+.login-logo-text .title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.3; }
+.login-logo-text .sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.login-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.login-subtitle { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+
+.role-selector {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 10px; margin-bottom: 24px;
+}
+.role-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 8px; border-radius: 12px; border: 2px solid var(--border);
+  cursor: pointer; transition: all 0.2s; background: var(--bg);
+  font-size: 12px; font-weight: 600; color: var(--text2);
+}
+.role-btn i { font-size: 22px; }
+.role-btn:hover { border-color: var(--primary); background: var(--primary-xlight); color: var(--primary); }
+.role-btn.selected {
+  border-color: var(--primary); background: var(--primary-xlight);
+  color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,0.15);
+}
+.role-btn.selected i { color: var(--primary); }
+
+.login-form .form-group { margin-bottom: 16px; }
+.login-form label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+.login-form input {
+  width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+  border-radius: 10px; font-size: 14px; font-family: inherit;
+  color: var(--text); background: var(--white); outline: none;
+  transition: all 0.18s;
+}
+.login-form input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,0.10); }
+
+.login-input-wrap { position: relative; }
+.login-input-wrap input { padding-right: 42px; }
+.login-input-wrap .eye-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-size: 14px; padding: 4px;
+}
+.login-input-wrap .eye-btn:hover { color: var(--primary); }
+
+.btn-login {
+  width: 100%; padding: 13px; border-radius: 11px; border: none;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: #fff; font-size: 15px; font-weight: 700; font-family: inherit;
+  cursor: pointer; transition: all 0.2s; margin-top: 8px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(26,86,219,0.4); }
+.btn-login:active { transform: translateY(0); }
+
+.login-error {
+  background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+  padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  margin-bottom: 14px; display: none; align-items: center; gap: 8px;
+}
+.login-error.show { display: flex; }
+
+.login-hint {
+  margin-top: 20px; padding: 14px; background: var(--bg);
+  border-radius: 10px; border: 1px solid var(--border);
+}
+.login-hint .hint-title { font-size: 11.5px; font-weight: 700; color: var(--text2); margin-bottom: 8px; }
+.login-hint .hint-row {
+  display: flex; justify-content: space-between;
+  font-size: 11.5px; color: var(--text3); padding: 3px 0;
+  border-bottom: 1px solid var(--border);
+}
+.login-hint .hint-row:last-child { border-bottom: none; }
+.login-hint .hint-row strong { color: var(--text2); }
+
+/* ========== USER INFO TOPBAR ========== */
+.user-info-topbar {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 5px 10px; border-radius: 9px; transition: background 0.18s;
+  position: relative;
+}
+.user-info-topbar:hover { background: var(--bg); }
+.user-avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 13px; font-weight: 700;
+  flex-shrink: 0;
+}
+.user-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.user-role-badge {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+  display: inline-block;
+}
+.role-admin { background: #ede9fe; color: #5b21b6; }
+.role-guru { background: #d1fae5; color: #065f46; }
+.role-siswa { background: #dbeafe; color: #1e40af; }
+
+.user-dropdown {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  min-width: 200px; z-index: 500; padding: 8px;
+  display: none; animation: fadeIn 0.18s ease;
+}
+.user-dropdown.show { display: block; }
+.user-dropdown-header {
+  padding: 10px 12px 10px; border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+.user-dropdown-header .name { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.user-dropdown-header .email { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+.dropdown-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: 8px; cursor: pointer;
+  font-size: 13px; color: var(--text2); transition: background 0.15s;
+}
+.dropdown-item:hover { background: var(--bg); }
+.dropdown-item.danger { color: var(--danger); }
+.dropdown-item.danger:hover { background: #fee2e2; }
+
+/* ========== ACCESS DENIED ========== */
+.access-denied {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 80px 20px; text-align: center;
+}
+.access-denied i { font-size: 64px; color: var(--border); margin-bottom: 20px; }
+.access-denied h3 { font-size: 20px; font-weight: 800; color: var(--text2); margin-bottom: 8px; }
+.access-denied p { font-size: 14px; color: var(--text3); }
+
+/* ========== SIDEBAR ROLE INFO ========== */
+.sidebar-user-info {
+  padding: 12px 16px; margin: 6px 10px 2px;
+  background: rgba(255,255,255,0.10);
+  border-radius: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-user-info .s-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: #fff; font-weight: 700; flex-shrink: 0;
+}
+.sidebar-user-info .s-name { font-size: 12px; font-weight: 700; color: #fff; line-height: 1.3; }
+.sidebar-user-info .s-role { font-size: 10.5px; color: rgba(255,255,255,0.65); }
+
+.nav-item.hidden-nav { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ========== LOGIN SCREEN ========== -->
+<div id="login-screen">
+  <div class="login-bg-pattern"></div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <img src="LOGO-KUDU-2-1.png" alt="Logo" onerror="this.parentElement.innerHTML='<i class=\'fas fa-flask\' style=\'font-size:26px;color:#fff\'></i>'">
+      </div>
+      <div class="login-logo-text">
+        <div class="title">SISTEM ADMINISTRASI<br>LABORATORIUM IPA</div>
+        <div class="sub">SMK Negeri Kudu</div>
+      </div>
+    </div>
+
+    <div class="login-title">Selamat Datang</div>
+    <div class="login-subtitle">Pilih peran dan masukkan kredensial Anda</div>
+
+    <!-- Role Selector -->
+    <div class="role-selector">
+      <div class="role-btn selected" id="role-admin" onclick="selectRole('admin')">
+        <i class="fas fa-user-shield" style="color:#5b21b6"></i>
+        Admin
+      </div>
+      <div class="role-btn" id="role-guru" onclick="selectRole('guru')">
+        <i class="fas fa-chalkboard-teacher" style="color:#065f46"></i>
+        Guru
+      </div>
+      <div class="role-btn" id="role-siswa" onclick="selectRole('siswa')">
+        <i class="fas fa-user-graduate" style="color:#1e40af"></i>
+        Siswa
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="login-error" id="login-error">
+      <i class="fas fa-exclamation-circle"></i>
+      <span id="login-error-msg">Username atau password salah!</span>
+    </div>
+
+    <!-- Form -->
+    <div class="login-form">
+      <div class="form-group">
+        <label><i class="fas fa-user" style="margin-right:5px;color:var(--primary)"></i> Username</label>
+        <input type="text" id="login-username" placeholder="Masukkan username" onkeydown="if(event.key==='Enter') doLogin()">
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock" style="margin-right:5px;color:var(--primary)"></i> Password</label>
+        <div class="login-input-wrap">
+          <input type="password" id="login-password" placeholder="Masukkan password" onkeydown="if(event.key==='Enter') doLogin()">
+          <button class="eye-btn" type="button" onclick="togglePwd()"><i class="fas fa-eye" id="eye-icon"></i></button>
+        </div>
+      </div>
+      <button class="btn-login" onclick="doLogin()">
+        <i class="fas fa-sign-in-alt"></i> Masuk ke Sistem
+      </button>
+    </div>
+
+    <!-- Hint -->
+    <div class="login-hint">
+      <div class="hint-title"><i class="fas fa-info-circle" style="margin-right:4px;color:var(--primary)"></i> Akun Demo</div>
+      <div class="hint-row"><strong>Admin</strong> <span>admin / admin123</span></div>
+      <div class="hint-row"><strong>Guru</strong> <span>guru / guru123</span></div>
+      <div class="hint-row"><strong>Siswa</strong> <span>siswa / siswa123</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><span class="logo-icon1"><img src="LOGO-KUDU-2-1.png" width="84" height="70"></span></div>
+    <div class="logo-text">
+      <div class="title">SISTEM ADMINISTRASI LABORATORIUM IPA</div>
+      <div class="sub">SMK NEGERI KUDU</div>
+    </div>
+  </div>
+
+  <!-- User info in sidebar -->
+  <div class="sidebar-user-info" id="sidebar-user-info">
+    <div class="s-avatar" id="sidebar-avatar">A</div>
+    <div>
+      <div class="s-name" id="sidebar-uname">Admin</div>
+      <div class="s-role" id="sidebar-urole">Administrator</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section">Utama</div>
+    <div class="nav-item active" onclick="showPage('dashboard')" data-roles="admin,guru,siswa">
+      <i class="fas fa-th-large"></i> Dashboard
+    </div>
+    <div class="nav-section" data-section-roles="admin,guru">Inventaris</div>
+    <div class="nav-item" onclick="showPage('inventaris-alat')" data-roles="admin,guru">
+      <i class="fas fa-tools"></i> Inventaris Alat
+    </div>
+    <div class="nav-item" onclick="showPage('inventaris-bahan')" data-roles="admin,guru">
+      <i class="fas fa-flask"></i> Inventaris Bahan
+    </div>
+    <div class="nav-section" data-section-roles="admin,guru">Pemantauan</div>
+    <div class="nav-item" onclick="showPage('stok-alat')" data-roles="admin,guru">
+      <i class="fas fa-boxes"></i> Stok Alat
+    </div>
+    <div class="nav-item" onclick="showPage('stok-bahan')" data-roles="admin,guru">
+      <i class="fas fa-vials"></i> Stok Bahan
+    </div>
+    <div class="nav-section" data-section-roles="admin,guru,siswa">Peminjaman</div>
+    <div class="nav-item" onclick="showPage('pinjam-alat')" data-roles="admin,guru,siswa">
+      <i class="fas fa-hand-holding"></i> Peminjaman Alat
+      <span class="nav-badge" id="badge-pinjam">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('pinjam-ruang')" data-roles="admin,guru,siswa">
+      <i class="fas fa-door-open"></i> Peminjaman Ruang
+    </div>
+    <div class="nav-section" data-section-roles="admin,guru,siswa">Jadwal & Rekap</div>
+    <div class="nav-item" onclick="showPage('jadwal')" data-roles="admin,guru,siswa">
+      <i class="fas fa-calendar-alt"></i> Jadwal Praktikum
+    </div>
+    <div class="nav-item" onclick="showPage('perawatan')" data-roles="admin,guru">
+      <i class="fas fa-wrench"></i> Jadwal Perawatan Alat
+    </div>
+    <div class="nav-item" onclick="showPage('rekap')" data-roles="admin,guru">
+      <i class="fas fa-chart-bar"></i> Rekap Kegiatan
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <p><i></i>Febrian Nur Wardana, A.Md. T.</p><p><i class="fas fa-copyright"></i></p>2026</p>
+  </div>
+</div>
+
+<!-- Mobile overlay -->
+<div id="overlay" onClick="closeSidebarMobile()"></div>
+
+<!-- Main -->
+<div id="main">
+  <div class="topbar">
+    <button class="toggle-btn" onClick="toggleSidebar()" title="Toggle Sidebar">
+      <i class="fas fa-bars"></i>
+    </button>
+    <div class="topbar-title">Laboratorium IPA &mdash; <span>SMK Negeri Kudu</span></div>
+    <div class="topbar-right">
+      <span class="topbar-date" id="topbar-date"></span>
+      <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+      <!-- User Dropdown -->
+      <div class="user-info-topbar" id="user-topbar-btn" onclick="toggleUserDropdown()">
+        <div class="user-avatar" id="topbar-avatar" style="background:linear-gradient(135deg,#5b21b6,#7c3aed)">A</div>
+        <div>
+          <div class="user-name" id="topbar-username">Admin</div>
+          <div class="user-role-badge role-admin" id="topbar-role-badge">Administrator</div>
+        </div>
+        <i class="fas fa-chevron-down" style="font-size:11px;color:var(--text3);margin-left:2px"></i>
+        <div class="user-dropdown" id="user-dropdown">
+          <div class="user-dropdown-header">
+            <div class="name" id="dd-name">Admin</div>
+            <div class="email" id="dd-email">admin@smknkudu.sch.id</div>
+          </div>
+          <div class="dropdown-item"><i class="fas fa-user-circle"></i> Profil Saya</div>
+          <div class="dropdown-item" onclick="showPage('dashboard');closeDropdown()"><i class="fas fa-th-large"></i> Dashboard</div>
+          <div class="dropdown-item danger" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Keluar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2><i class="fas fa-th-large"></i> Dashboard Monitoring</h2>
+          <p>Monitoring Administrasi Laboratorium IPA SMK Negeri Kudu</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline btn-sm" onClick="toggleAllSections()"><i class="fas fa-layer-group"></i> Buka/Tutup Semua</button>
+          <button class="btn btn-primary btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak Dashboard</button>
+          <button class="btn btn-success btn-sm" onClick="saveDashboard()"><i class="fas fa-save"></i> Simpan</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card" style="color:var(--primary)">
+          <div class="stat-icon" style="background:var(--primary-xlight);color:var(--primary)"><i class="fas fa-tools"></i></div>
+          <div class="stat-value" id="stat-alat">42</div>
+          <div class="stat-label">Total Jenis Alat</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> 3 bulan ini</div>
+        </div>
+        <div class="stat-card" style="color:#06b6d4">
+          <div class="stat-icon" style="background:#cffafe;color:#06b6d4"><i class="fas fa-flask"></i></div>
+          <div class="stat-value" id="stat-bahan">28</div>
+          <div class="stat-label">Total Jenis Bahan</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> 2 bulan ini</div>
+        </div>
+        <div class="stat-card" style="color:var(--warning)">
+          <div class="stat-icon" style="background:#fef3c7;color:var(--warning)"><i class="fas fa-hand-holding"></i></div>
+          <div class="stat-value" id="stat-pinjam">7</div>
+          <div class="stat-label">Peminjaman Aktif</div>
+          <div class="stat-change down"><i class="fas fa-clock"></i> Perlu diproses</div>
+        </div>
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-icon" style="background:#d1fae5;color:var(--success)"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-value" id="stat-praktikum">12</div>
+          <div class="stat-label">Praktikum Bulan Ini</div>
+          <div class="stat-change up"><i class="fas fa-arrow-up"></i> Aktif berjalan</div>
+        </div>
+        <div class="stat-card" style="color:var(--danger)">
+          <div class="stat-icon" style="background:#fee2e2;color:var(--danger)"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="stat-value" id="stat-low">5</div>
+          <div class="stat-label">Stok Hampir Habis</div>
+          <div class="stat-change down"><i class="fas fa-arrow-down"></i> Segera restock</div>
+        </div>
+        <div class="stat-card" style="color:#8b5cf6">
+          <div class="stat-icon" style="background:#ede9fe;color:#8b5cf6"><i class="fas fa-door-open"></i></div>
+          <div class="stat-value">3</div>
+          <div class="stat-label">Ruang Tersedia</div>
+          <div class="stat-change up"><i class="fas fa-check"></i> Siap digunakan</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Sections (Collapsible) -->
+      <div class="dashboard-section" id="ds-stok">
+        <div class="dashboard-section-header" onClick="toggleSection('ds-stok')">
+          <h3><i class="fas fa-boxes"></i> Ringkasan Stok Kritis</h3>
+          <i class="fas fa-chevron-down toggle-icon"></i>
+        </div>
+        <div class="dashboard-section-body">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px;">
+                <span>Mikroskop Binokuler</span><span class="stock-low">3/10 unit</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill red" style="width:30%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px;">
+                <span>Asam Klorida (HCl)</span><span class="stock-low">200ml/1000ml</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill red" style="width:20%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px;">
+                <span>Tabung Reaksi</span><span class="stock-medium">15/30 pcs</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill yellow" style="width:50%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px;">
+                <span>Gelas Beaker 250ml</span><span class="stock-good">22/25 pcs</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill green" style="width:88%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px;">
+                <span>NaOH (Natrium Hidroksida)</span><span class="stock-medium">300g/1000g</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill yellow" style="width:30%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="dashboard-section" id="ds-pinjam">
+          <div class="dashboard-section-header" onClick="toggleSection('ds-pinjam')">
+            <h3><i class="fas fa-hand-holding"></i> Peminjaman Terbaru</h3>
+            <i class="fas fa-chevron-down toggle-icon"></i>
+          </div>
+          <div class="dashboard-section-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Peminjam</th><th>Alat</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Budi Santoso</td><td>Mikroskop x2</td><td><span class="badge badge-warning">Dipinjam</span></td></tr>
+                  <tr><td>Siti Rahayu</td><td>Tabung Reaksi x5</td><td><span class="badge badge-success">Dikembalikan</span></td></tr>
+                  <tr><td>Andi Wijaya</td><td>Termometer x3</td><td><span class="badge badge-warning">Dipinjam</span></td></tr>
+                  <tr><td>Maya Putri</td><td>Gelas Kimia x4</td><td><span class="badge badge-danger">Terlambat</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-section" id="ds-jadwal">
+          <div class="dashboard-section-header" onClick="toggleSection('ds-jadwal')">
+            <h3><i class="fas fa-calendar-alt"></i> Jadwal Hari Ini</h3>
+            <i class="fas fa-chevron-down toggle-icon"></i>
+          </div>
+          <div class="dashboard-section-body">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:12px;align-items:center;padding:10px;background:var(--primary-xlight);border-radius:9px;">
+                <div style="font-size:12px;font-weight:700;color:var(--primary);min-width:55px">07:30</div>
+                <div><div style="font-size:13px;font-weight:600">Kimia Dasar - X TKJ 1</div><div style="font-size:11.5px;color:var(--text3)">Lab A · Ibu Sari, S.Pd</div></div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;padding:10px;background:#d1fae5;border-radius:9px;">
+                <div style="font-size:12px;font-weight:700;color:var(--success);min-width:55px">10:00</div>
+                <div><div style="font-size:13px;font-weight:600">Biologi Sel - XI TKR 2</div><div style="font-size:11.5px;color:var(--text3)">Lab B · Pak Hendra, S.Pd</div></div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;padding:10px;background:#fef3c7;border-radius:9px;">
+                <div style="font-size:12px;font-weight:700;color:var(--warning);min-width:55px">13:00</div>
+                <div><div style="font-size:13px;font-weight:600">Fisika Listrik - XII TKJ 1</div><div style="font-size:11.5px;color:var(--text3)">Lab C · Pak Rudi, S.Pd</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-section" id="ds-aktivitas">
+        <div class="dashboard-section-header" onClick="toggleSection('ds-aktivitas')">
+          <h3><i class="fas fa-chart-line"></i> Aktivitas Praktikum Bulan Ini</h3>
+          <i class="fas fa-chevron-down toggle-icon"></i>
+        </div>
+        <div class="dashboard-section-body">
+          <div style="display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Praktikum per Minggu</div>
+              <div class="mini-chart" style="height:80px;">
+                <div class="bar" style="height:40%;background:linear-gradient(180deg,var(--primary),var(--primary-light))" title="Minggu 1: 4"></div>
+                <div class="bar" style="height:65%;background:linear-gradient(180deg,var(--primary),var(--primary-light))" title="Minggu 2: 6"></div>
+                <div class="bar" style="height:50%;background:linear-gradient(180deg,var(--primary),var(--primary-light))" title="Minggu 3: 5"></div>
+                <div class="bar" style="height:90%;background:linear-gradient(180deg,var(--accent),var(--secondary))" title="Minggu 4: 9 (bulan ini)"></div>
+              </div>
+              <div style="display:flex;justify-content:space-around;font-size:10.5px;color:var(--text3);margin-top:4px;">
+                <span>Mgg 1</span><span>Mgg 2</span><span>Mgg 3</span><span>Mgg 4</span>
+              </div>
+            </div>
+            <div style="flex:1;min-width:200px;">
+              <div class="info-row"><span class="label">Total Praktikum</span><span class="value">24</span></div>
+              <div class="info-row"><span class="label">Siswa Terlibat</span><span class="value">480 siswa</span></div>
+              <div class="info-row"><span class="label">Alat Digunakan</span><span class="value">18 jenis</span></div>
+              <div class="info-row"><span class="label">Bahan Terpakai</span><span class="value">12 jenis</span></div>
+              <div class="info-row"><span class="label">Insiden/Kerusakan</span><span class="value" style="color:var(--success)">0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INVENTARIS ALAT ===== -->
+    <div class="page" id="page-inventaris-alat">
+      <div class="page-header">
+        <div><h2><i class="fas fa-tools"></i> Inventaris Alat</h2>
+        <p>Daftar lengkap alat laboratorium IPA</p></div>
+        <button class="btn btn-primary" onClick="openAddAlat()"><i class="fas fa-plus"></i> Tambah Alat</button>
+      </div>
+
+      <!-- Ringkasan Kondisi Alat -->
+      <div id="ringkasan-kondisi-alat" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px;">
+        <div onclick="filterKondisiAlat('')" style="cursor:pointer;background:#fff;border-radius:12px;border:2px solid var(--border);padding:16px;text-align:center;transition:all 0.18s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px;font-weight:800;color:var(--text)" id="stat-kondisi-semua">-</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;">Semua Alat</div>
+          <div style="margin-top:8px;"><span style="font-size:11px;background:var(--primary-xlight);color:var(--primary);padding:2px 8px;border-radius:20px;font-weight:600;">Tampilkan Semua</span></div>
+        </div>
+        <div onclick="filterKondisiAlat('Baik')" style="cursor:pointer;background:#f0fdf4;border-radius:12px;border:2px solid #bbf7d0;padding:16px;text-align:center;transition:all 0.18s;" onmouseover="this.style.borderColor='var(--success)'" onmouseout="this.style.borderColor='#bbf7d0'">
+          <div style="font-size:24px;font-weight:800;color:var(--success)" id="stat-kondisi-baik">-</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;"><i class="fas fa-check-circle" style="color:var(--success)"></i> Kondisi Baik</div>
+          <div style="margin-top:8px;"><span style="font-size:11px;background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:20px;font-weight:600;">Filter</span></div>
+        </div>
+        <div onclick="filterKondisiAlat('Cukup Baik')" style="cursor:pointer;background:#fffbeb;border-radius:12px;border:2px solid #fde68a;padding:16px;text-align:center;transition:all 0.18s;" onmouseover="this.style.borderColor='var(--warning)'" onmouseout="this.style.borderColor='#fde68a'">
+          <div style="font-size:24px;font-weight:800;color:var(--warning)" id="stat-kondisi-cukup">-</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;"><i class="fas fa-exclamation-circle" style="color:var(--warning)"></i> Cukup Baik</div>
+          <div style="margin-top:8px;"><span style="font-size:11px;background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:20px;font-weight:600;">Filter</span></div>
+        </div>
+        <div onclick="filterKondisiAlat('Rusak Ringan')" style="cursor:pointer;background:#fff7ed;border-radius:12px;border:2px solid #fed7aa;padding:16px;text-align:center;transition:all 0.18s;" onmouseover="this.style.borderColor='#f97316'" onmouseout="this.style.borderColor='#fed7aa'">
+          <div style="font-size:24px;font-weight:800;color:#f97316" id="stat-kondisi-ringan">-</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;"><i class="fas fa-wrench" style="color:#f97316"></i> Rusak Ringan</div>
+          <div style="margin-top:8px;"><span style="font-size:11px;background:#ffedd5;color:#9a3412;padding:2px 8px;border-radius:20px;font-weight:600;">Filter</span></div>
+        </div>
+        <div onclick="filterKondisiAlat('Rusak Berat')" style="cursor:pointer;background:#fef2f2;border-radius:12px;border:2px solid #fecaca;padding:16px;text-align:center;transition:all 0.18s;" onmouseover="this.style.borderColor='var(--danger)'" onmouseout="this.style.borderColor='#fecaca'">
+          <div style="font-size:24px;font-weight:800;color:var(--danger)" id="stat-kondisi-berat">-</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px;"><i class="fas fa-times-circle" style="color:var(--danger)"></i> Rusak Berat</div>
+          <div style="margin-top:8px;"><span style="font-size:11px;background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:20px;font-weight:600;">Filter</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <h3>Daftar Alat Laboratorium <span id="label-filter-kondisi" style="font-size:12px;font-weight:500;color:var(--text3);margin-left:6px;"></span></h3>
+          <div class="actions">
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Cari alat..." oninput="filterTable(this,'tbl-alat')"></div>
+            <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-alat">
+            <thead><tr><th>Kode</th><th>Nama Alat</th><th>Kategori</th><th>Stok Total</th><th>Stok Tersedia</th><th>Kondisi</th><th>Cek Terakhir</th><th>Lokasi</th><th>Aksi</th></tr></thead>
+            <tbody id="tbody-alat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== INVENTARIS BAHAN ===== -->
+    <div class="page" id="page-inventaris-bahan">
+      <div class="page-header">
+        <div><h2><i class="fas fa-flask"></i> Inventaris Bahan</h2>
+        <p>Daftar bahan kimia dan bahan habis pakai laboratorium</p></div>
+        <button class="btn btn-primary" onClick="openAddBahan()"><i class="fas fa-plus"></i> Tambah Bahan</button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Daftar Bahan Laboratorium</h3>
+          <div class="actions">
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Cari bahan..." oninput="filterTable(this,'tbl-bahan')"></div>
+            <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-bahan">
+            <thead><tr><th>Kode</th><th>Nama Bahan</th><th>Jenis</th><th>Satuan</th><th>Stok</th><th>Min. Stok</th><th>Status</th><th>Kadaluarsa</th><th>Aksi</th></tr></thead>
+            <tbody id="tbody-bahan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STOK ALAT ===== -->
+    <div class="page" id="page-stok-alat">
+      <div class="page-header">
+        <div><h2><i class="fas fa-boxes"></i> Pemantauan Stok Alat</h2>
+        <p>Monitoring kondisi dan ketersediaan alat laboratorium</p></div>
+        <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+      </div>
+      <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;">
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-icon" style="background:#d1fae5;color:var(--success);"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-value">32</div><div class="stat-label">Kondisi Baik</div>
+        </div>
+        <div class="stat-card" style="color:var(--warning)">
+          <div class="stat-icon" style="background:#fef3c7;color:var(--warning);"><i class="fas fa-wrench"></i></div>
+          <div class="stat-value">6</div><div class="stat-label">Perlu Perbaikan</div>
+        </div>
+        <div class="stat-card" style="color:var(--danger)">
+          <div class="stat-icon" style="background:#fee2e2;color:var(--danger);"><i class="fas fa-times-circle"></i></div>
+          <div class="stat-value">4</div><div class="stat-label">Rusak/Tidak Layak</div>
+        </div>
+        <div class="stat-card" style="color:var(--primary)">
+          <div class="stat-icon" style="background:var(--primary-xlight);color:var(--primary);"><i class="fas fa-hand-holding"></i></div>
+          <div class="stat-value">7</div><div class="stat-label">Sedang Dipinjam</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Status Stok Alat</h3>
+          <div class="search-bar" style="max-width:220px;"><i class="fas fa-search"></i><input type="text" placeholder="Cari..." oninput="filterTable(this,'tbl-stok-alat')"></div>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-stok-alat">
+            <thead><tr><th>Nama Alat</th><th>Total</th><th>Tersedia</th><th>Dipinjam</th><th>Perbaikan</th><th>Rusak</th><th>Status</th></tr></thead>
+            <tbody id="tbody-stok-alat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STOK BAHAN ===== -->
+    <div class="page" id="page-stok-bahan">
+      <div class="page-header">
+        <div><h2><i class="fas fa-vials"></i> Pemantauan Stok Bahan</h2>
+        <p>Monitoring ketersediaan dan kondisi bahan laboratorium</p></div>
+        <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Status Stok Bahan</h3>
+          <button class="btn btn-warning btn-sm" onClick="showLowStock()"><i class="fas fa-exclamation-triangle"></i> Stok Kritis</button>
+        </div>
+        <div class="table-wrap">
+          <table id="tbl-stok-bahan">
+            <thead><tr><th>Nama Bahan</th><th>Satuan</th><th>Stok Saat Ini</th><th>Stok Minimum</th><th>Pemakaian/Bln</th><th>Perkiraan Habis</th><th>Status</th></tr></thead>
+            <tbody id="tbody-stok-bahan"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PEMINJAMAN ALAT ===== -->
+    <div class="page" id="page-pinjam-alat">
+      <div class="page-header">
+        <div><h2><i class="fas fa-hand-holding"></i> Peminjaman Alat</h2>
+        <p>Form peminjaman dan pengembalian alat laboratorium</p></div>
+        <button class="btn btn-outline" onclick="toggleSOP()" id="btn-toggle-sop"><i class="fas fa-file-alt"></i> Lihat SOP</button>
+      </div>
+
+      <!-- SOP PEMINJAMAN ALAT -->
+      <div id="sop-peminjaman" style="display:none;margin-bottom:24px;">
+        <div class="card" style="border-left:4px solid var(--primary);padding:0;overflow:hidden;">
+          <div style="background:linear-gradient(90deg,var(--primary-xlight),#fff);padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:38px;height:38px;border-radius:10px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;"><i class="fas fa-clipboard-list"></i></div>
+              <div>
+                <div style="font-size:15px;font-weight:800;color:var(--primary);">SOP Peminjaman Alat Laboratorium IPA</div>
+                <div style="font-size:11.5px;color:var(--text3);">SMK Negeri Kudu &mdash; Standar Operasional Prosedur</div>
+              </div>
+            </div>
+            <span style="font-size:11px;background:var(--primary);color:#fff;padding:3px 10px;border-radius:20px;font-weight:700;">Dokumen Resmi</span>
+          </div>
+          <div style="padding:22px;">
+
+            <!-- Tujuan & Ruang Lingkup -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:22px;">
+              <div style="background:#eff6ff;border-radius:10px;padding:14px 16px;border:1px solid #bfdbfe;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-bottom:6px;display:flex;align-items:center;gap:7px;"><i class="fas fa-bullseye"></i> Tujuan</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Menjamin tertib administrasi, keamanan alat, serta kelancaran kegiatan praktikum di laboratorium IPA SMK Negeri Kudu.</div>
+              </div>
+              <div style="background:#f0fdf4;border-radius:10px;padding:14px 16px;border:1px solid #bbf7d0;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--success);margin-bottom:6px;display:flex;align-items:center;gap:7px;"><i class="fas fa-users"></i> Berlaku Untuk</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Seluruh siswa, guru, dan pihak lain yang meminjam alat laboratorium IPA SMK Negeri Kudu.</div>
+              </div>
+              <div style="background:#fffbeb;border-radius:10px;padding:14px 16px;border:1px solid #fde68a;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--warning);margin-bottom:6px;display:flex;align-items:center;gap:7px;"><i class="fas fa-user-shield"></i> Penanggungjawab</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Kepala Laboratorium, Guru Pembimbing, dan Laboran/Teknisi Laboratorium IPA.</div>
+              </div>
+            </div>
+
+            <!-- Langkah SOP -->
+            <div style="font-size:13.5px;font-weight:800;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+              <i class="fas fa-list-ol" style="color:var(--primary)"></i> Alur Prosedur Peminjaman
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f8faff;border-radius:10px;padding:14px 16px;border:1px solid var(--border);">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengajuan Permohonan</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Peminjam (siswa/guru) mengajukan permohonan peminjaman alat kepada laboran/kepala laboratorium <strong>minimal 1 hari sebelum</strong> tanggal pemakaian. Permohonan disampaikan secara langsung atau melalui sistem ini.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f8faff;border-radius:10px;padding:14px 16px;border:1px solid var(--border);">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengisian Formulir Peminjaman</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Peminjam wajib mengisi formulir peminjaman secara lengkap, meliputi: nama peminjam, kelas/instansi, nama guru pembimbing, keperluan/topik praktikum, nama alat, jumlah alat, serta tanggal pinjam dan tanggal pengembalian.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f8faff;border-radius:10px;padding:14px 16px;border:1px solid var(--border);">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Verifikasi & Persetujuan</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Laboran memeriksa ketersediaan alat, kondisi alat, dan kesesuaian permohonan. Persetujuan diberikan oleh kepala laboratorium atau guru pembimbing. Jika alat tidak tersedia, peminjam akan diarahkan mencari alternatif.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f8faff;border-radius:10px;padding:14px 16px;border:1px solid var(--border);">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengambilan & Pemeriksaan Alat</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Peminjam mengambil alat bersama laboran. Kondisi dan jumlah alat diperiksa bersama sebelum dibawa. Peminjam menandatangani bukti serah terima alat. Alat yang rusak/tidak layak wajib dilaporkan sebelum digunakan.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f8faff;border-radius:10px;padding:14px 16px;border:1px solid var(--border);">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Penggunaan Alat</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Alat digunakan sesuai keperluan yang tertera pada formulir di bawah pengawasan guru pembimbing. Peminjam bertanggungjawab penuh atas keamanan dan keselamatan penggunaan alat selama masa pinjam.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f8faff;border-radius:10px;padding:14px 16px;border:1px solid var(--border);">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--success);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">6</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengembalian Alat</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Alat dikembalikan kepada laboran <strong>sesuai tanggal yang telah disepakati</strong> dalam kondisi bersih dan lengkap. Laboran memeriksa kondisi alat dan memperbarui status peminjaman di sistem. Pengembalian terlambat dikenakan sanksi administratif.</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Ketentuan & Sanksi -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+              <div style="background:#fef2f2;border-radius:10px;padding:16px;border:1px solid #fecaca;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--danger);margin-bottom:10px;display:flex;align-items:center;gap:7px;"><i class="fas fa-ban"></i> Larangan & Sanksi</div>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Dilarang meminjam alat tanpa sepengetahuan laboran/kepala lab</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Dilarang meminjamkan alat kepada pihak lain tanpa izin</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Alat yang rusak akibat kelalaian wajib diganti atau diperbaiki</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Keterlambatan pengembalian &gt;3 hari dikenakan teguran tertulis</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Pelanggaran berulang dapat berakibat pencabutan hak pinjam</li>
+                </ul>
+              </div>
+              <div style="background:#f0fdf4;border-radius:10px;padding:16px;border:1px solid #bbf7d0;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--success);margin-bottom:10px;display:flex;align-items:center;gap:7px;"><i class="fas fa-check-circle"></i> Ketentuan Umum</div>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Peminjaman hanya pada jam kerja: Senin–Jumat, 07.00–15.00 WIB</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Durasi peminjaman maksimal 7 hari kalender</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Alat harus dikembalikan dalam kondisi bersih dan berfungsi baik</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Setiap peminjaman wajib tercatat dalam sistem administrasi lab</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Guru pembimbing bertanggung jawab selama proses peminjaman berlangsung</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Footer SOP -->
+            <div style="margin-top:16px;padding:10px 14px;background:var(--bg);border-radius:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span style="font-size:11.5px;color:var(--text3);"><i class="fas fa-info-circle"></i> Dokumen ini berlaku sejak tahun pelajaran 2024/2025</span>
+              <span style="font-size:11.5px;color:var(--text3);">Ditetapkan oleh: <strong style="color:var(--text2)">Kepala Laboratorium IPA</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-plus-circle" style="color:var(--primary)"></i> Form Peminjaman Alat</h3></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nama Peminjam</label>
+              <input type="text" id="inp-peminjam" placeholder="Nama lengkap peminjam">
+            </div>
+            <div class="form-group">
+              <label>Kelas / Instansi</label>
+              <input type="text" id="inp-kelas" placeholder="Contoh: X TKJ 1">
+            </div>
+            <div class="form-group">
+              <label>Nama Guru / Pembimbing</label>
+              <input type="text" id="inp-guru" placeholder="Nama guru pembimbing">
+            </div>
+            <div class="form-group">
+              <label>Keperluan / Topik Praktikum</label>
+              <input type="text" id="inp-keperluan" placeholder="Topik praktikum">
+            </div>
+            <div class="form-group">
+              <label>Pilih Alat</label>
+              <select id="inp-alat-pinjam" onChange="updateStokInfo()">
+                <option value="">-- Pilih Alat --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Jumlah Pinjam</label>
+              <input type="number" id="inp-jumlah-pinjam" min="1" placeholder="0" oninput="updateStokInfo()">
+            </div>
+            <div class="form-group">
+              <label>Tanggal Pinjam</label>
+              <input type="date" id="inp-tgl-pinjam">
+            </div>
+            <div class="form-group">
+              <label>Tanggal Kembali</label>
+              <input type="date" id="inp-tgl-kembali">
+            </div>
+          </div>
+          <!-- Stock Info Real-Time -->
+          <div id="stok-info" style="display:none;margin-top:16px;">
+
+            <!-- Header info alat -->
+            <div id="si-header" style="display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:11px 11px 0 0;background:var(--primary);color:#fff;">
+              <div id="si-icon" style="width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,0.18);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">
+                <i class="fas fa-box-open"></i>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div id="si-nama" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">—</div>
+                <div style="font-size:11.5px;opacity:0.8;display:flex;gap:12px;margin-top:2px;flex-wrap:wrap;">
+                  <span><i class="fas fa-tag"></i> <span id="si-kode">—</span></span>
+                  <span><i class="fas fa-layer-group"></i> <span id="si-kat">—</span></span>
+                  <span><i class="fas fa-map-marker-alt"></i> <span id="si-lokasi">—</span></span>
+                </div>
+              </div>
+              <div id="si-kondisi-badge" style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,0.2);white-space:nowrap;flex-shrink:0;">—</div>
+            </div>
+
+            <!-- Stats grid -->
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);border-top:none;border-radius:0;overflow:hidden;">
+              <div style="padding:12px 10px;text-align:center;border-right:1px solid var(--border);background:#fff;">
+                <div id="si-total" style="font-size:22px;font-weight:800;color:var(--text);">—</div>
+                <div style="font-size:10.5px;color:var(--text3);margin-top:2px;">Total Unit</div>
+              </div>
+              <div style="padding:12px 10px;text-align:center;border-right:1px solid var(--border);background:#f0fdf4;">
+                <div id="si-tersedia" style="font-size:22px;font-weight:800;color:var(--success);">—</div>
+                <div style="font-size:10.5px;color:var(--text3);margin-top:2px;">Tersedia</div>
+              </div>
+              <div style="padding:12px 10px;text-align:center;border-right:1px solid var(--border);background:#fffbeb;">
+                <div id="si-dipinjam" style="font-size:22px;font-weight:800;color:var(--warning);">—</div>
+                <div style="font-size:10.5px;color:var(--text3);margin-top:2px;">Sedang Dipinjam</div>
+              </div>
+              <div style="padding:12px 10px;text-align:center;background:#fff;">
+                <div id="si-sisa" style="font-size:22px;font-weight:800;color:var(--primary);">—</div>
+                <div style="font-size:10.5px;color:var(--text3);margin-top:2px;">Sisa Setelah Pinjam</div>
+              </div>
+            </div>
+
+            <!-- Progress bar ketersediaan -->
+            <div style="padding:12px 14px;background:#fff;border:1px solid var(--border);border-top:none;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text3);margin-bottom:6px;">
+                <span>Ketersediaan Unit</span>
+                <span id="si-pct-label">—%</span>
+              </div>
+              <div style="background:var(--bg2);border-radius:20px;height:9px;overflow:hidden;">
+                <div id="si-pct-bar" style="height:100%;border-radius:20px;width:0%;transition:width 0.5s ease;"></div>
+              </div>
+              <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;display:flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--success);display:inline-block;"></span>Tersedia</span>
+                <span style="font-size:11.5px;display:flex;align-items:center;gap:5px;"><span style="width:9px;height:9px;border-radius:50%;background:var(--warning);display:inline-block;"></span>Dipinjam</span>
+                <span style="font-size:11px;color:var(--text3);margin-left:auto;"><i class="fas fa-clock"></i> Diperbarui: <span id="si-waktu">—</span></span>
+              </div>
+            </div>
+
+            <!-- Peringatan / status validasi -->
+            <div id="si-alert" style="display:none;padding:11px 14px;border-radius:0;font-size:12.5px;font-weight:600;border:1px solid;border-top:none;"></div>
+
+            <!-- Peminjaman aktif untuk alat ini -->
+            <div id="si-aktif-wrap" style="border:1px solid var(--border);border-top:none;border-radius:0 0 11px 11px;overflow:hidden;">
+              <div style="padding:10px 14px;background:var(--primary-xlight);display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12px;font-weight:700;color:var(--primary);"><i class="fas fa-history"></i> Peminjaman Aktif Alat Ini</span>
+                <span id="si-aktif-count" style="font-size:11px;background:var(--primary);color:#fff;padding:2px 8px;border-radius:20px;font-weight:700;">0</span>
+              </div>
+              <div id="si-aktif-list" style="background:#fff;max-height:150px;overflow-y:auto;"></div>
+            </div>
+
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onClick="submitPeminjaman()"><i class="fas fa-save"></i> Simpan Peminjaman</button>
+            <button class="btn btn-outline" onClick="resetFormPinjam()"><i class="fas fa-redo"></i> Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-list" style="color:var(--primary)"></i> Riwayat Peminjaman</h3>
+            <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Peminjam</th><th>Alat</th><th>Jml</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="tbody-pinjam"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PEMINJAMAN RUANG ===== -->
+    <div class="page" id="page-pinjam-ruang">
+      <div class="page-header">
+        <div><h2><i class="fas fa-door-open"></i> Peminjaman Ruang</h2>
+        <p>Sistem booking ruang laboratorium</p></div>
+        <button class="btn btn-outline" onclick="toggleSOPRuang()" id="btn-toggle-sop-ruang"><i class="fas fa-file-alt"></i> Lihat SOP</button>
+      </div>
+
+      <!-- SOP PEMINJAMAN RUANG -->
+      <div id="sop-peminjaman-ruang" style="display:none;margin-bottom:24px;">
+        <div class="card" style="border-left:4px solid #0ea5e9;padding:0;overflow:hidden;">
+          <div style="background:linear-gradient(90deg,#e0f2fe,#fff);padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:38px;height:38px;border-radius:10px;background:#0ea5e9;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;"><i class="fas fa-door-open"></i></div>
+              <div>
+                <div style="font-size:15px;font-weight:800;color:#0369a1;">SOP Peminjaman Ruang Laboratorium IPA</div>
+                <div style="font-size:11.5px;color:var(--text3);">SMK Negeri Kudu &mdash; Standar Operasional Prosedur</div>
+              </div>
+            </div>
+            <span style="font-size:11px;background:#0ea5e9;color:#fff;padding:3px 10px;border-radius:20px;font-weight:700;">Dokumen Resmi</span>
+          </div>
+          <div style="padding:22px;">
+
+            <!-- Tujuan, Ruang Lingkup, PJ -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:22px;">
+              <div style="background:#e0f2fe;border-radius:10px;padding:14px 16px;border:1px solid #bae6fd;">
+                <div style="font-size:12.5px;font-weight:700;color:#0369a1;margin-bottom:6px;display:flex;align-items:center;gap:7px;"><i class="fas fa-bullseye"></i> Tujuan</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Mengatur penggunaan ruang laboratorium secara tertib, efisien, dan aman agar kegiatan praktikum dan pembelajaran dapat berjalan optimal.</div>
+              </div>
+              <div style="background:#f0fdf4;border-radius:10px;padding:14px 16px;border:1px solid #bbf7d0;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--success);margin-bottom:6px;display:flex;align-items:center;gap:7px;"><i class="fas fa-users"></i> Berlaku Untuk</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Seluruh guru, siswa, dan pihak eksternal yang akan menggunakan ruang laboratorium IPA SMK Negeri Kudu.</div>
+              </div>
+              <div style="background:#fffbeb;border-radius:10px;padding:14px 16px;border:1px solid #fde68a;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--warning);margin-bottom:6px;display:flex;align-items:center;gap:7px;"><i class="fas fa-user-shield"></i> Penanggungjawab</div>
+                <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Kepala Laboratorium, Laboran/Teknisi, dan Guru Pengampu yang menggunakan ruang.</div>
+              </div>
+            </div>
+
+            <!-- Ruang Tersedia -->
+            <div style="font-size:13.5px;font-weight:800;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+              <i class="fas fa-door-open" style="color:#0ea5e9"></i> Ruang Laboratorium yang Tersedia
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:22px;">
+              <div style="background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #bae6fd;text-align:center;">
+                <div style="font-size:22px;color:#0ea5e9;margin-bottom:6px;"><i class="fas fa-flask"></i></div>
+                <div style="font-size:13px;font-weight:700;color:#0369a1;">Lab A</div>
+                <div style="font-size:11.5px;color:var(--text3);margin-top:3px;">Kimia &amp; Biologi</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:4px;">Kapasitas: 36 siswa</div>
+              </div>
+              <div style="background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #bae6fd;text-align:center;">
+                <div style="font-size:22px;color:#0ea5e9;margin-bottom:6px;"><i class="fas fa-atom"></i></div>
+                <div style="font-size:13px;font-weight:700;color:#0369a1;">Lab B</div>
+                <div style="font-size:11.5px;color:var(--text3);margin-top:3px;">Fisika</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:4px;">Kapasitas: 36 siswa</div>
+              </div>
+              <div style="background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #bae6fd;text-align:center;">
+                <div style="font-size:22px;color:#0ea5e9;margin-bottom:6px;"><i class="fas fa-layer-group"></i></div>
+                <div style="font-size:13px;font-weight:700;color:#0369a1;">Lab C</div>
+                <div style="font-size:11.5px;color:var(--text3);margin-top:3px;">Multi Fungsi</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:4px;">Kapasitas: 40 siswa</div>
+              </div>
+            </div>
+
+            <!-- Langkah SOP -->
+            <div style="font-size:13.5px;font-weight:800;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+              <i class="fas fa-list-ol" style="color:#0ea5e9"></i> Alur Prosedur Peminjaman Ruang
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #e0f2fe;">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengajuan Permohonan</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Pemohon (guru/kelas) mengajukan permohonan penggunaan ruang laboratorium <strong>minimal 2 hari kerja sebelumnya</strong>. Pengajuan dilakukan melalui sistem ini atau langsung ke kepala laboratorium.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #e0f2fe;">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengisian Formulir Peminjaman</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Pemohon mengisi formulir secara lengkap: nama peminjam/kelas, pilihan ruang lab, nama guru pengampu, topik kegiatan, tanggal, jam mulai, jam selesai, dan jumlah peserta.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #e0f2fe;">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Pengecekan Ketersediaan Jadwal</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Laboran memeriksa jadwal penggunaan ruang untuk memastikan tidak ada konflik booking. Jika ruang sudah terjadwal, pemohon akan diminta memilih ruang atau waktu alternatif.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #e0f2fe;">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Persetujuan & Konfirmasi Booking</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Kepala laboratorium menyetujui dan mengkonfirmasi pemesanan ruang. Status booking diperbarui di sistem. Pemohon menerima bukti konfirmasi penggunaan ruang.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #e0f2fe;">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:#0ea5e9;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">5</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Penggunaan Ruang</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Penggunaan ruang sesuai jadwal yang telah disetujui. Guru pengampu wajib hadir dan bertanggung jawab penuh selama kegiatan berlangsung. Peserta menjaga ketertiban dan kebersihan ruangan.</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:14px;align-items:flex-start;background:#f0f9ff;border-radius:10px;padding:14px 16px;border:1px solid #e0f2fe;">
+                <div style="min-width:32px;height:32px;border-radius:50%;background:var(--success);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">6</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;">Serah Terima & Penutupan</div>
+                  <div style="font-size:12.5px;color:var(--text2);line-height:1.7;">Setelah selesai, ruang dibersihkan dan dikondisikan kembali seperti semula. Guru pengampu melapor ke laboran bahwa ruang telah selesai digunakan. Laboran memperbarui status booking di sistem.</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Ketentuan & Larangan -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
+              <div style="background:#fef2f2;border-radius:10px;padding:16px;border:1px solid #fecaca;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--danger);margin-bottom:10px;display:flex;align-items:center;gap:7px;"><i class="fas fa-ban"></i> Larangan & Sanksi</div>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Dilarang menggunakan ruang tanpa booking yang telah disetujui</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Dilarang membawa makanan dan minuman ke dalam ruang lab</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Dilarang memindahkan atau merusak fasilitas ruang tanpa izin</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Kerusakan fasilitas akibat kelalaian wajib diganti/diperbaiki</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-times-circle" style="color:var(--danger);margin-top:2px;flex-shrink:0;"></i> Pelanggaran berulang dapat berakibat pencabutan hak penggunaan lab</li>
+                </ul>
+              </div>
+              <div style="background:#f0fdf4;border-radius:10px;padding:16px;border:1px solid #bbf7d0;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--success);margin-bottom:10px;display:flex;align-items:center;gap:7px;"><i class="fas fa-check-circle"></i> Ketentuan Umum</div>
+                <ul style="list-style:none;display:flex;flex-direction:column;gap:7px;">
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Booking ruang hanya pada jam kerja: Senin–Jumat, 07.00–15.00 WIB</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Satu kelas/grup hanya boleh booking 1 sesi per hari per ruang</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Ruang harus dikembalikan dalam keadaan bersih dan rapi</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Guru pengampu wajib hadir selama seluruh kegiatan berlangsung</li>
+                  <li style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);"><i class="fas fa-check-circle" style="color:var(--success);margin-top:2px;flex-shrink:0;"></i> Pembatalan booking paling lambat 1 hari sebelum jadwal penggunaan</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Footer SOP -->
+            <div style="margin-top:16px;padding:10px 14px;background:var(--bg);border-radius:9px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span style="font-size:11.5px;color:var(--text3);"><i class="fas fa-info-circle"></i> Dokumen ini berlaku sejak tahun pelajaran 2024/2025</span>
+              <span style="font-size:11.5px;color:var(--text3);">Ditetapkan oleh: <strong style="color:var(--text2)">Kepala Laboratorium IPA</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-plus-circle" style="color:var(--primary)"></i> Form Booking Ruang</h3></div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label>Nama Peminjam / Kelas</label>
+              <input type="text" id="inp-peminjam-ruang" placeholder="Contoh: XII TKR 1">
+            </div>
+            <div class="form-group">
+              <label>Pilih Ruang Lab</label>
+              <select id="inp-ruang" onchange="cekKonflikBooking()">
+                <option value="Lab A">Lab A - Kimia &amp; Biologi</option>
+                <option value="Lab B">Lab B - Fisika</option>
+                <option value="Lab C">Lab C - Multi Fungsi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Nama Guru Pengampu</label>
+              <input type="text" id="inp-guru-ruang" placeholder="Nama guru">
+            </div>
+            <div class="form-group">
+              <label>Topik Kegiatan</label>
+              <input type="text" id="inp-topik-ruang" placeholder="Topik praktikum">
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="flex:1">
+                <label>Tanggal</label>
+                <input type="date" id="inp-tgl-ruang" onchange="cekKonflikBooking()">
+              </div>
+              <div class="form-group" style="flex:1">
+                <label>Jam Mulai</label>
+                <input type="time" id="inp-jam-mulai" value="07:30" onchange="cekKonflikBooking()">
+              </div>
+              <div class="form-group" style="flex:1">
+                <label>Jam Selesai</label>
+                <input type="time" id="inp-jam-selesai" value="09:30" onchange="cekKonflikBooking()">
+              </div>
+            </div>
+            <!-- Peringatan Konflik -->
+            <div id="konflik-warning" style="display:none;padding:11px 14px;background:#fef2f2;border:1.5px solid #fecaca;border-radius:9px;font-size:12.5px;color:var(--danger);font-weight:600;">
+              <i class="fas fa-exclamation-triangle"></i> <span id="konflik-msg"></span>
+            </div>
+            <!-- Info tersedia -->
+            <div id="ruang-ok-info" style="display:none;padding:11px 14px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:9px;font-size:12.5px;color:var(--success);font-weight:600;">
+              <i class="fas fa-check-circle"></i> Ruang tersedia untuk waktu yang dipilih
+            </div>
+            <div class="form-group">
+              <label>Jumlah Peserta</label>
+              <input type="number" id="inp-peserta" placeholder="Jumlah siswa">
+            </div>
+            <div class="form-group">
+              <label>Keterangan</label>
+              <textarea id="inp-ket-ruang" placeholder="Keterangan tambahan..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" onClick="submitPeminjamanRuang()"><i class="fas fa-calendar-check"></i> Booking Ruang</button>
+              <button class="btn btn-outline" onClick="resetFormRuang()"><i class="fas fa-redo"></i> Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <!-- Status Ketersediaan Real-Time -->
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="fas fa-broadcast-tower" style="color:var(--success);margin-right:6px;"></i> Status Ketersediaan Ruang</h3>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:11px;color:var(--text3);"><i class="fas fa-clock"></i> <span id="rt-clock">--:--:--</span></span>
+                <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;animation:pulse-dot 1.5s infinite;"></span>
+              </div>
+            </div>
+            <div id="status-ruang-cards" style="display:flex;flex-direction:column;gap:10px;"></div>
+            <div style="margin-top:12px;padding:9px 12px;background:var(--bg);border-radius:8px;font-size:11.5px;color:var(--text3);display:flex;align-items:center;gap:6px;">
+              <i class="fas fa-info-circle"></i> Status diperbarui otomatis setiap menit berdasarkan jadwal booking hari ini
+            </div>
+          </div>
+
+          <!-- Booking Terbaru -->
+          <div class="card" style="flex:1;">
+            <div class="card-header">
+              <h3><i class="fas fa-list-alt" style="color:var(--primary)"></i> Booking Terbaru</h3>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="filter-status-ruang" onchange="renderRuang()" style="font-size:12px;padding:4px 8px;border:1.5px solid var(--border);border-radius:7px;font-family:inherit;color:var(--text2);background:#fff;">
+                  <option value="">Semua Status</option>
+                  <option value="Sedang Berlangsung">Sedang Berlangsung</option>
+                  <option value="Akan Datang">Akan Datang</option>
+                  <option value="Selesai">Selesai</option>
+                  <option value="Dibatalkan">Dibatalkan</option>
+                </select>
+                <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i></button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="tbl-ruang">
+                <thead><tr><th>Kelas</th><th>Ruang</th><th>Tanggal</th><th>Jam</th><th>Peserta</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="tbody-ruang"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== JADWAL PRAKTIKUM ===== -->
+    <div class="page" id="page-jadwal">
+      <div class="page-header">
+        <div><h2><i class="fas fa-calendar-alt"></i> Jadwal Praktikum</h2>
+        <p>Jadwal kegiatan praktikum laboratorium IPA</p></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" onClick="openModal('modal-add-jadwal')"><i class="fas fa-plus"></i> Tambah Jadwal</button>
+          <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Jadwal Minggu Ini</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hari</th><th>Jam</th><th>Kelas</th><th>Topik</th><th>Ruang</th><th>Guru</th></tr></thead>
+              <tbody id="tbody-jadwal"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-calendar" style="color:var(--primary)"></i> Kalender Praktikum</h3></div>
+          <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+            <button class="btn btn-outline btn-sm" onClick="prevMonth()"><i class="fas fa-chevron-left"></i></button>
+            <span id="cal-month-title" style="font-weight:700;font-size:14px;color:var(--text)"></span>
+            <button class="btn btn-outline btn-sm" onClick="nextMonth()"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REKAP KEGIATAN ===== -->
+    <div class="page" id="page-rekap">
+      <div class="page-header">
+        <div><h2><i class="fas fa-chart-bar"></i> Rekap Kegiatan Praktikum</h2>
+        <p>Laporan dan rekap kegiatan laboratorium IPA</p></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" onClick="openModal('modal-add-rekap')"><i class="fas fa-plus"></i> Tambah Rekap</button>
+          <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+        </div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card" style="color:var(--primary)">
+          <div class="stat-icon" style="background:var(--primary-xlight);color:var(--primary)"><i class="fas fa-flask"></i></div>
+          <div class="stat-value">24</div><div class="stat-label">Total Praktikum</div>
+        </div>
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-icon" style="background:#d1fae5;color:var(--success)"><i class="fas fa-users"></i></div>
+          <div class="stat-value">480</div><div class="stat-label">Total Peserta</div>
+        </div>
+        <div class="stat-card" style="color:var(--warning)">
+          <div class="stat-icon" style="background:#fef3c7;color:var(--warning)"><i class="fas fa-clock"></i></div>
+          <div class="stat-value">96</div><div class="stat-label">Jam Kegiatan</div>
+        </div>
+        <div class="stat-card" style="color:#8b5cf6">
+          <div class="stat-icon" style="background:#ede9fe;color:#8b5cf6"><i class="fas fa-check-double"></i></div>
+          <div class="stat-value">22</div><div class="stat-label">Selesai</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Rekap Kegiatan Praktikum</h3>
+          <div class="actions">
+            <select class="btn btn-outline btn-sm" style="padding:5px 10px;" onChange="filterRekap(this.value)">
+              <option value="">Semua Bulan</option>
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>No</th><th>Tanggal</th><th>Kelas</th><th>Topik Praktikum</th><th>Guru</th><th>Ruang</th><th>Peserta</th><th>Jam</th><th>Status</th></tr></thead>
+            <tbody id="tbody-rekap"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== JADWAL PERAWATAN ALAT ===== -->
+    <div class="page" id="page-perawatan">
+      <div class="page-header">
+        <div><h2><i class="fas fa-wrench"></i> Jadwal Perawatan Alat</h2>
+        <p>Manajemen jadwal perawatan dan pemeliharaan alat laboratorium IPA</p></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" onClick="openModal('modal-add-perawatan')"><i class="fas fa-plus"></i> Tambah Jadwal</button>
+          <button class="btn btn-outline btn-sm" onClick="window.print()"><i class="fas fa-print"></i> Cetak</button>
+        </div>
+      </div>
+
+      <!-- Stats Perawatan -->
+      <div class="stats-grid" style="margin-bottom:20px;">
+        <div class="stat-card" style="color:var(--warning)">
+          <div class="stat-icon" style="background:#fef3c7;color:var(--warning)"><i class="fas fa-clock"></i></div>
+          <div class="stat-value" id="stat-perawatan-terjadwal">0</div>
+          <div class="stat-label">Terjadwal</div>
+        </div>
+        <div class="stat-card" style="color:var(--primary)">
+          <div class="stat-icon" style="background:var(--primary-xlight);color:var(--primary)"><i class="fas fa-spinner"></i></div>
+          <div class="stat-value" id="stat-perawatan-proses">0</div>
+          <div class="stat-label">Sedang Dikerjakan</div>
+        </div>
+        <div class="stat-card" style="color:var(--success)">
+          <div class="stat-icon" style="background:#d1fae5;color:var(--success)"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-value" id="stat-perawatan-selesai">0</div>
+          <div class="stat-label">Selesai</div>
+        </div>
+        <div class="stat-card" style="color:var(--danger)">
+          <div class="stat-icon" style="background:#fee2e2;color:var(--danger)"><i class="fas fa-exclamation-circle"></i></div>
+          <div class="stat-value" id="stat-perawatan-lewat">0</div>
+          <div class="stat-label">Melewati Jadwal</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-header">
+            <h3><i class="fas fa-list" style="color:var(--primary)"></i> Daftar Jadwal Perawatan</h3>
+            <div class="actions" style="gap:8px;display:flex;align-items:center;flex-wrap:wrap;">
+              <div class="search-bar" style="max-width:200px;">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Cari alat..." onInput="filterTable(this,'tbl-perawatan')">
+              </div>
+              <select class="btn btn-outline btn-sm" style="padding:5px 10px;" onChange="filterPerawatanStatus(this.value)">
+                <option value="">Semua Status</option>
+                <option value="Terjadwal">Terjadwal</option>
+                <option value="Dikerjakan">Dikerjakan</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Lewat Jadwal">Lewat Jadwal</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tbl-perawatan">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama Alat</th>
+                  <th>Jenis Perawatan</th>
+                  <th>Teknisi</th>
+                  <th>Tgl Jadwal</th>
+                  <th>Tgl Selesai</th>
+                  <th>Prioritas</th>
+                  <th>Status</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-perawatan"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel Ringkasan -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-tools" style="color:var(--primary)"></i> Perawatan Mendatang (7 Hari)</h3></div>
+          <div id="list-perawatan-mendatang" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Distribusi Jenis Perawatan</h3></div>
+          <div id="chart-jenis-perawatan" style="display:flex;flex-direction:column;gap:10px;margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<!-- Copyright bar -->
+<div class="copyright-bar">
+  <i class="fas fa-copyright"></i> 2026 &mdash; Febrian Nur Wardana, A.Md. T. &mdash; SMK Negeri Kudu &mdash; Sistem Administrasi Laboratorium IPA berbasi html</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Modal Add Alat -->
+<div class="modal-overlay" id="modal-add-alat" style="display:none" onClick="closeModalIfBg(event,'modal-add-alat')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-alat-title"><i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Alat Baru</h3>
+      <button class="modal-close" onClick="closeModal('modal-add-alat')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="m-id-alat" value="">
+    <div class="form-grid">
+      <div class="form-group"><label>Kode Alat</label><input type="text" id="m-kode-alat" placeholder="Contoh: A001"></div>
+      <div class="form-group"><label>Nama Alat</label><input type="text" id="m-nama-alat" placeholder="Nama alat"></div>
+      <div class="form-group"><label>Kategori</label>
+        <select id="m-kat-alat"><option>Optik</option><option>Pengukuran</option><option>Kimia</option><option>Biologi</option><option>Fisika</option><option>Umum</option></select></div>
+      <div class="form-group"><label>Jumlah Total</label><input type="number" id="m-jml-alat" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Kondisi</label>
+        <select id="m-kondisi-alat"><option>Baik</option><option>Cukup Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
+      <div class="form-group"><label>Lokasi Penyimpanan</label><input type="text" id="m-lokasi-alat" placeholder="Contoh: Rak A2"></div>
+      <div class="form-group"><label>Tanggal Cek Kondisi</label><input type="date" id="m-tgl-cek-alat"></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Deskripsi / Catatan Kondisi</label><textarea id="m-desk-kondisi-alat" placeholder="Tuliskan kondisi detail alat, misalnya: terdapat karat pada engsel, lensa sedikit buram, dll..."></textarea></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Keterangan Lain</label><textarea id="m-ket-alat" placeholder="Keterangan tambahan..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="btn-save-alat" onClick="saveAlat()"><i class="fas fa-save"></i> Simpan</button>
+      <button class="btn btn-outline" onClick="closeModal('modal-add-alat')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add/Edit Bahan -->
+<div class="modal-overlay" id="modal-add-bahan" style="display:none" onClick="closeModalIfBg(event,'modal-add-bahan')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-bahan-title"><i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Bahan Baru</h3>
+      <button class="modal-close" onClick="closeModal('modal-add-bahan')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="m-id-bahan" value="">
+    <div class="form-grid">
+      <div class="form-group"><label>Kode Bahan</label><input type="text" id="m-kode-bahan" placeholder="Contoh: B001"></div>
+      <div class="form-group"><label>Nama Bahan</label><input type="text" id="m-nama-bahan" placeholder="Nama bahan"></div>
+      <div class="form-group"><label>Jenis</label>
+        <select id="m-jenis-bahan"><option>Kimia Asam</option><option>Kimia Basa</option><option>Kimia Garam</option><option>Organik</option><option>Habis Pakai</option><option>Biologis</option></select></div>
+      <div class="form-group"><label>Satuan</label>
+        <select id="m-satuan-bahan"><option>ml</option><option>L</option><option>g</option><option>kg</option><option>pcs</option><option>botol</option></select></div>
+      <div class="form-group"><label>Stok Awal</label><input type="number" id="m-stok-bahan" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Stok Minimum</label><input type="number" id="m-min-bahan" placeholder="0" min="0"></div>
+      <div class="form-group"><label>Tanggal Kadaluarsa</label><input type="date" id="m-exp-bahan"></div>
+      <div class="form-group"><label>Lokasi Penyimpanan</label><input type="text" id="m-lokasi-bahan" placeholder="Contoh: Lemari B1"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" id="btn-save-bahan" onClick="saveBahan()"><i class="fas fa-save"></i> Simpan</button>
+      <button class="btn btn-outline" onClick="closeModal('modal-add-bahan')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add Jadwal -->
+<div class="modal-overlay" id="modal-add-jadwal" style="display:none" onClick="closeModalIfBg(event,'modal-add-jadwal')">
+  <div class="modal">
+    <div class="modal-header"><h3><i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Jadwal Praktikum</h3>
+      <button class="modal-close" onClick="closeModal('modal-add-jadwal')"><i class="fas fa-times"></i></button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Hari</label>
+        <select id="m-hari"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option></select></div>
+      <div class="form-group"><label>Jam</label><input type="text" id="m-jam-jadwal" placeholder="07:30 - 09:30"></div>
+      <div class="form-group"><label>Kelas</label><input type="text" id="m-kelas-jadwal" placeholder="Contoh: X TKJ 1"></div>
+      <div class="form-group"><label>Mata Pelajaran</label><input type="text" id="m-mapel" placeholder="Contoh: Kimia Dasar"></div>
+      <div class="form-group"><label>Topik</label><input type="text" id="m-topik-jadwal" placeholder="Topik praktikum"></div>
+      <div class="form-group"><label>Ruang Lab</label>
+        <select id="m-ruang-jadwal"><option>Lab A</option><option>Lab B</option><option>Lab C</option></select></div>
+      <div class="form-group"><label>Guru Pengampu</label><input type="text" id="m-guru-jadwal" placeholder="Nama guru"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onClick="saveJadwal()"><i class="fas fa-save"></i> Simpan</button>
+      <button class="btn btn-outline" onClick="closeModal('modal-add-jadwal')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add Rekap -->
+<div class="modal-overlay" id="modal-add-rekap" style="display:none" onClick="closeModalIfBg(event,'modal-add-rekap')">
+  <div class="modal">
+    <div class="modal-header"><h3><i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Rekap Kegiatan</h3>
+      <button class="modal-close" onClick="closeModal('modal-add-rekap')"><i class="fas fa-times"></i></button></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal</label><input type="date" id="m-tgl-rekap"></div>
+      <div class="form-group"><label>Kelas</label><input type="text" id="m-kelas-rekap" placeholder="Contoh: XI TKR 2"></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Topik Praktikum</label><input type="text" id="m-topik-rekap" placeholder="Topik kegiatan"></div>
+      <div class="form-group"><label>Guru</label><input type="text" id="m-guru-rekap" placeholder="Nama guru"></div>
+      <div class="form-group"><label>Ruang</label>
+        <select id="m-ruang-rekap"><option>Lab A</option><option>Lab B</option><option>Lab C</option></select></div>
+      <div class="form-group"><label>Jumlah Peserta</label><input type="number" id="m-peserta-rekap" placeholder="0"></div>
+      <div class="form-group"><label>Durasi (jam)</label><input type="number" id="m-durasi-rekap" placeholder="2" min="1"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="m-status-rekap"><option>Selesai</option><option>Berjalan</option><option>Dibatalkan</option></select></div>
+      <div class="form-group" style="grid-column:1/-1"><label>Catatan</label><textarea id="m-catatan-rekap" placeholder="Catatan kegiatan..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onClick="saveRekap()"><i class="fas fa-save"></i> Simpan</button>
+      <button class="btn btn-outline" onClick="closeModal('modal-add-rekap')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== AUTH SYSTEM ==========
+const USERS = {
+  admin: {
+    username: 'admin', password: 'admin123', role: 'admin',
+    nama: 'Administrator', email: 'admin@smknkudu.sch.id',
+    roleLabel: 'Administrator',
+    avatarColor: 'linear-gradient(135deg,#5b21b6,#7c3aed)',
+    badgeClass: 'role-admin',
+    inisial: 'AD',
+    akses: ['dashboard','inventaris-alat','inventaris-bahan','stok-alat','stok-bahan','pinjam-alat','pinjam-ruang','jadwal','perawatan','rekap']
+  },
+  guru: {
+    username: 'guru', password: 'guru123', role: 'guru',
+    nama: 'Ibu Sari, S.Pd', email: 'sari@smknkudu.sch.id',
+    roleLabel: 'Guru',
+    avatarColor: 'linear-gradient(135deg,#065f46,#10b981)',
+    badgeClass: 'role-guru',
+    inisial: 'GR',
+    akses: ['dashboard','inventaris-alat','inventaris-bahan','stok-alat','stok-bahan','pinjam-alat','pinjam-ruang','jadwal','rekap']
+  },
+  siswa: {
+    username: 'siswa', password: 'siswa123', role: 'siswa',
+    nama: 'Budi Santoso', email: 'budi@siswa.smknkudu.sch.id',
+    roleLabel: 'Siswa',
+    avatarColor: 'linear-gradient(135deg,#1e40af,#3b82f6)',
+    badgeClass: 'role-siswa',
+    inisial: 'SW',
+    akses: ['dashboard','pinjam-alat','pinjam-ruang','jadwal']
+  }
+};
+
+let currentUser = null;
+let selectedRole = 'admin';
+
+function selectRole(role) {
+  selectedRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('role-' + role).classList.add('selected');
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  // Pre-fill hint
+  document.getElementById('login-username').placeholder = 'Contoh: ' + role;
+}
+
+function togglePwd() {
+  const inp = document.getElementById('login-password');
+  const icon = document.getElementById('eye-icon');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'fas fa-eye-slash';
+  } else {
+    inp.type = 'password';
+    icon.className = 'fas fa-eye';
+  }
+}
+
+function doLogin() {
+  const uname = document.getElementById('login-username').value.trim().toLowerCase();
+  const pwd = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  const errMsg = document.getElementById('login-error-msg');
+
+  if (!uname || !pwd) {
+    errMsg.textContent = 'Username dan password tidak boleh kosong!';
+    errEl.classList.add('show');
+    return;
+  }
+
+  const user = USERS[uname];
+  if (!user || user.password !== pwd || user.role !== selectedRole) {
+    errMsg.textContent = 'Username, password, atau peran tidak sesuai!';
+    errEl.classList.add('show');
+    document.getElementById('login-password').value = '';
+    return;
+  }
+
+  // Login success - animasi login
+  const btn = document.querySelector('.btn-login');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
+  btn.disabled = true;
+  setTimeout(() => {
+    currentUser = user;
+    errEl.classList.remove('show');
+    applyRoleAccessAndShow();
+    document.getElementById('login-screen').classList.add('hidden');
+    updateTopbarUser();
+    updateSidebarUser();
+    btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Masuk ke Sistem';
+    btn.disabled = false;
+    showNotif('Selamat datang, ' + user.nama + '! Login sebagai ' + user.roleLabel, 'success');
+  }, 700);
+}
+
+function applyRoleAccess() {
+  if (!currentUser) return;
+  // Show/hide nav items based on role
+  document.querySelectorAll('.nav-item[data-roles]').forEach(item => {
+    const roles = item.getAttribute('data-roles').split(',');
+    if (roles.includes(currentUser.role)) {
+      item.classList.remove('hidden-nav');
+    } else {
+      item.classList.add('hidden-nav');
+    }
+  });
+  // Show/hide nav sections
+  document.querySelectorAll('.nav-section[data-section-roles]').forEach(sec => {
+    const roles = sec.getAttribute('data-section-roles').split(',');
+    if (roles.includes(currentUser.role)) {
+      sec.style.display = '';
+    } else {
+      sec.style.display = 'none';
+    }
+  });
+}
+
+function updateTopbarUser() {
+  if (!currentUser) return;
+  document.getElementById('topbar-avatar').textContent = currentUser.inisial;
+  document.getElementById('topbar-avatar').style.background = currentUser.avatarColor;
+  document.getElementById('topbar-username').textContent = currentUser.nama;
+  const badge = document.getElementById('topbar-role-badge');
+  badge.textContent = currentUser.roleLabel;
+  badge.className = 'user-role-badge ' + currentUser.badgeClass;
+  document.getElementById('dd-name').textContent = currentUser.nama;
+  document.getElementById('dd-email').textContent = currentUser.email;
+}
+
+function updateSidebarUser() {
+  if (!currentUser) return;
+  document.getElementById('sidebar-avatar').textContent = currentUser.inisial;
+  document.getElementById('sidebar-uname').textContent = currentUser.nama;
+  document.getElementById('sidebar-urole').textContent = currentUser.roleLabel;
+}
+
+function toggleUserDropdown() {
+  document.getElementById('user-dropdown').classList.toggle('show');
+}
+
+function closeDropdown() {
+  document.getElementById('user-dropdown').classList.remove('show');
+}
+
+function doLogout() {
+  closeDropdown();
+  currentUser = null;
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  selectedRole = 'admin';
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('role-admin').classList.add('selected');
+  // Hide app, show login
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'none';
+  document.getElementById('login-screen').classList.remove('hidden');
+  // Reset nav visibility
+  document.querySelectorAll('.nav-item[data-roles]').forEach(i => i.classList.remove('hidden-nav'));
+  document.querySelectorAll('.nav-section[data-section-roles]').forEach(s => s.style.display = '');
+  // Remove access denied page if exists
+  const denyPage = document.getElementById('page-access-denied');
+  if (denyPage) denyPage.remove();
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(e) {
+  const btn = document.getElementById('user-topbar-btn');
+  if (btn && !btn.contains(e.target)) closeDropdown();
+});
+</script>
+
+<script>
+// ===== DATA STORE =====
+let data = {
+  alat: [
+    {id:1,kode:'A001',nama:'Mikroskop Binokuler',kat:'Optik',total:10,tersedia:3,kondisi:'Baik',lokasi:'Rak A1',tglCekKondisi:'2026-03-01',deskripsiKondisi:'Semua unit berfungsi dengan baik. Lensa bersih dan fokus optimal. Sudah dikalibrasi pada Maret 2026.'},
+    {id:2,kode:'A002',nama:'Gelas Beaker 250ml',kat:'Kimia',total:25,tersedia:22,kondisi:'Baik',lokasi:'Rak B2',tglCekKondisi:'2026-03-01',deskripsiKondisi:'Kondisi baik, tidak ada retak atau pecah. Skala masih terbaca jelas pada seluruh unit.'},
+    {id:3,kode:'A003',nama:'Tabung Reaksi',kat:'Kimia',total:30,tersedia:15,kondisi:'Baik',lokasi:'Rak B1',tglCekKondisi:'2026-03-05',deskripsiKondisi:'Tidak ada yang retak. 2 unit dicurigai retak halus, dipisahkan untuk pengecekan lebih lanjut.'},
+    {id:4,kode:'A004',nama:'Termometer Raksa',kat:'Pengukuran',total:15,tersedia:12,kondisi:'Baik',lokasi:'Rak A3',tglCekKondisi:'2026-03-05',deskripsiKondisi:'Semua unit menunjukkan pembacaan suhu yang akurat. Tidak ada kolom raksa yang putus.'},
+    {id:5,kode:'A005',nama:'Gelas Ukur 100ml',kat:'Kimia',total:20,tersedia:18,kondisi:'Baik',lokasi:'Rak B3',tglCekKondisi:'2026-03-01',deskripsiKondisi:'Kondisi baik dan bersih. Skala volume terbaca jelas. Tidak ada keretakan pada semua unit.'},
+    {id:6,kode:'A006',nama:'Neraca Analitik',kat:'Pengukuran',total:5,tersedia:4,kondisi:'Baik',lokasi:'Meja A',tglCekKondisi:'2026-03-10',deskripsiKondisi:'Semua unit telah dikalibrasi. 1 unit sedang dalam proses perawatan kalibrasi ulang oleh teknisi.'},
+    {id:7,kode:'A007',nama:'Pipet Tetes',kat:'Kimia',total:40,tersedia:35,kondisi:'Baik',lokasi:'Rak C1',tglCekKondisi:'2026-03-01',deskripsiKondisi:'Kondisi baik. Karet penghisap masih elastis pada semua unit. Tidak ada yang bocor.'},
+    {id:8,kode:'A008',nama:'Statif & Klem',kat:'Umum',total:12,tersedia:10,kondisi:'Cukup Baik',lokasi:'Rak D1',tglCekKondisi:'2026-03-08',deskripsiKondisi:'Terdapat karat ringan pada 4 unit klem. Masih dapat digunakan namun perlu perawatan pembersihan karat segera.'},
+    {id:9,kode:'A009',nama:'Bunsen Burner',kat:'Kimia',total:8,tersedia:7,kondisi:'Baik',lokasi:'Meja B',tglCekKondisi:'2026-03-08',deskripsiKondisi:'Semua unit menyala dengan baik. Selang gas sudah diinspeksi, tidak ada kebocoran. 1 unit sedang dipinjam.'},
+    {id:10,kode:'A010',nama:'Cawan Petri',kat:'Biologi',total:24,tersedia:20,kondisi:'Baik',lokasi:'Rak C2',tglCekKondisi:'2026-03-01',deskripsiKondisi:'Kondisi bersih dan steril. Tidak ada yang retak. 4 unit sedang digunakan untuk praktikum biologi.'},
+  ],
+  bahan: [
+    {id:1,kode:'B001',nama:'Asam Klorida (HCl)',jenis:'Kimia Asam',satuan:'ml',stok:200,min:300,exp:'2025-12-31'},
+    {id:2,kode:'B002',nama:'NaOH (Natrium Hidroksida)',jenis:'Kimia Basa',satuan:'g',stok:300,min:500,exp:'2026-03-01'},
+    {id:3,kode:'B003',nama:'Alkohol 70%',jenis:'Organik',satuan:'ml',stok:800,min:500,exp:'2026-06-30'},
+    {id:4,kode:'B004',nama:'H2SO4 (Asam Sulfat)',jenis:'Kimia Asam',satuan:'ml',stok:150,min:200,exp:'2025-11-30'},
+    {id:5,kode:'B005',nama:'Indikator Fenolftalein',jenis:'Kimia',satuan:'botol',stok:5,min:3,exp:'2026-08-01'},
+    {id:6,kode:'B006',nama:'Kertas Saring',jenis:'Habis Pakai',satuan:'pcs',stok:200,min:100,exp:'2027-01-01'},
+    {id:7,kode:'B007',nama:'AgNO3 (Perak Nitrat)',jenis:'Kimia Garam',satuan:'g',stok:50,min:20,exp:'2026-04-30'},
+    {id:8,kode:'B008',nama:'Akuades',jenis:'Organik',satuan:'L',stok:10,min:5,exp:'2027-12-31'},
+  ],
+  peminjaman: [
+    {id:1,peminjam:'Budi Santoso',kelas:'X TKJ 1',guru:'Ibu Sari',alat:'Mikroskop Binokuler',jumlah:2,tglPinjam:'2026-03-01',tglKembali:'2026-03-05',status:'Dipinjam'},
+    {id:2,peminjam:'Siti Rahayu',kelas:'XI TKR 1',guru:'Pak Hendra',alat:'Tabung Reaksi',jumlah:5,tglPinjam:'2026-02-28',tglKembali:'2026-03-03',status:'Dikembalikan'},
+    {id:3,peminjam:'Andi Wijaya',kelas:'X MM 2',guru:'Pak Rudi',alat:'Termometer Raksa',jumlah:3,tglPinjam:'2026-03-02',tglKembali:'2026-03-06',status:'Dipinjam'},
+    {id:4,peminjam:'Maya Putri',kelas:'XII TKJ 2',guru:'Ibu Dewi',alat:'Gelas Beaker 250ml',jumlah:4,tglPinjam:'2026-03-01',tglKembali:'2026-03-04',status:'Terlambat'},
+  ],
+  ruang: [
+    {id:1,peminjam:'X TKJ 1',ruang:'Lab A',guru:'Ibu Sari',topik:'Titrasi Asam Basa',tgl:'2026-03-09',jamMulai:'07:30',jamSelesai:'09:30',peserta:35,status:'Digunakan'},
+    {id:2,peminjam:'XI TKR 2',ruang:'Lab B',guru:'Pak Hendra',topik:'Pengamatan Sel',tgl:'2026-03-09',jamMulai:'10:00',jamSelesai:'12:00',peserta:30,status:'Akan Datang'},
+    {id:3,peminjam:'XII TKJ 1',ruang:'Lab C',guru:'Pak Rudi',topik:'Rangkaian Listrik',tgl:'2026-03-08',jamMulai:'13:00',jamSelesai:'15:00',peserta:32,status:'Selesai'},
+  ],
+  jadwal: [
+    {id:1,hari:'Senin',jam:'07:30-09:30',kelas:'X TKJ 1',topik:'Kimia Dasar - Titrasi',ruang:'Lab A',guru:'Ibu Sari, S.Pd'},
+    {id:2,hari:'Senin',jam:'10:00-12:00',kelas:'XI TKR 2',topik:'Biologi - Sel Hewan',ruang:'Lab B',guru:'Pak Hendra, S.Pd'},
+    {id:3,hari:'Selasa',jam:'07:30-09:30',kelas:'X MM 1',topik:'Fisika - Gerak Lurus',ruang:'Lab C',guru:'Pak Rudi, S.Pd'},
+    {id:4,hari:'Rabu',jam:'10:00-12:00',kelas:'XII TKJ 2',topik:'Kimia - Elektrokimia',ruang:'Lab A',guru:'Ibu Dewi, S.Pd'},
+    {id:5,hari:'Kamis',jam:'07:30-09:30',kelas:'XI MM 1',topik:'Biologi - Fotosintesis',ruang:'Lab B',guru:'Pak Hendra, S.Pd'},
+    {id:6,hari:'Jumat',jam:'13:00-15:00',kelas:'X TKR 1',topik:'Fisika - Hukum Newton',ruang:'Lab C',guru:'Pak Rudi, S.Pd'},
+  ],
+  rekap: [
+    {id:1,tgl:'2026-03-01',kelas:'X TKJ 1',topik:'Titrasi Asam Basa',guru:'Ibu Sari, S.Pd',ruang:'Lab A',peserta:35,jam:2,status:'Selesai',catatan:'Berjalan lancar'},
+    {id:2,tgl:'2026-03-02',kelas:'XI TKR 2',topik:'Pengamatan Sel Hewan',guru:'Pak Hendra, S.Pd',ruang:'Lab B',peserta:30,jam:2,status:'Selesai',catatan:'Semua mikroskop berfungsi'},
+    {id:3,tgl:'2026-03-03',kelas:'XII TKJ 1',topik:'Elektrolisis',guru:'Ibu Sari, S.Pd',ruang:'Lab A',peserta:33,jam:3,status:'Selesai',catatan:'Perlu pengadaan bahan'},
+    {id:4,tgl:'2026-03-05',kelas:'X MM 1',topik:'Gerak Lurus Beraturan',guru:'Pak Rudi, S.Pd',ruang:'Lab C',peserta:28,jam:2,status:'Selesai',catatan:''},
+    {id:5,tgl:'2026-03-07',kelas:'XI MM 2',topik:'Fotosintesis',guru:'Pak Hendra, S.Pd',ruang:'Lab B',peserta:32,jam:2,status:'Berjalan',catatan:'Sedang berlangsung'},
+  ],
+  perawatan: [
+    {id:1,alat:'Mikroskop Binokuler',jenis:'Kalibrasi',teknisi:'Pak Agus',tglJadwal:'2026-03-12',tglSelesai:'2026-03-12',prioritas:'Tinggi',status:'Terjadwal',catatan:'Kalibrasi lensa okuler & objektif'},
+    {id:2,alat:'Timbangan Digital',jenis:'Kalibrasi',teknisi:'Pak Agus',tglJadwal:'2026-03-10',tglSelesai:'2026-03-10',prioritas:'Tinggi',status:'Dikerjakan',catatan:'Kalibrasi ulang setelah terjatuh'},
+    {id:3,alat:'Bunsen Burner',jenis:'Inspeksi Rutin',teknisi:'Ibu Rina',tglJadwal:'2026-03-08',tglSelesai:'2026-03-08',prioritas:'Sedang',status:'Selesai',catatan:'Periksa selang gas dan katup'},
+    {id:4,alat:'Termometer Raksa',jenis:'Pembersihan',teknisi:'Ibu Rina',tglJadwal:'2026-03-05',tglSelesai:'2026-03-06',prioritas:'Rendah',status:'Selesai',catatan:'Pembersihan rutin setelah praktikum'},
+    {id:5,alat:'Power Supply',jenis:'Perbaikan',teknisi:'Pak Budi',tglJadwal:'2026-03-01',tglSelesai:'2026-03-03',prioritas:'Kritis',status:'Lewat Jadwal',catatan:'Tegangan output tidak stabil'},
+    {id:6,alat:'Centrifuge',jenis:'Pelumasan',teknisi:'Pak Agus',tglJadwal:'2026-03-15',tglSelesai:'2026-03-15',prioritas:'Sedang',status:'Terjadwal',catatan:'Pelumasan bearing rutin bulanan'},
+    {id:7,alat:'Statif & Klem',jenis:'Pembersihan',teknisi:'Ibu Rina',tglJadwal:'2026-03-14',tglSelesai:'2026-03-14',prioritas:'Rendah',status:'Terjadwal',catatan:'Bersihkan karat pada klem'},
+    {id:8,alat:'Tabung Reaksi',jenis:'Inspeksi Rutin',teknisi:'Ibu Rina',tglJadwal:'2026-03-11',tglSelesai:'2026-03-11',prioritas:'Sedang',status:'Terjadwal',catatan:'Periksa retak/pecah sebelum digunakan'},
+  ]
+};
+
+let sidebarOpen = true;
+let calMonth = new Date().getMonth();
+let calYear = new Date().getFullYear();
+let allSectionsOpen = true;
+
+// ===== INIT =====
+window.onload = function() {
+  updateDate();
+  renderAll();
+  populateAlatSelect();
+  setInterval(updateDate, 1000);
+  // Hide main app until login
+  document.getElementById('main').style.display = 'none';
+  document.getElementById('sidebar').style.display = 'none';
+};
+
+function updateDate() {
+  const now = new Date();
+  const opts = {weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  const el = document.getElementById('topbar-date');
+  if (el) el.textContent = now.toLocaleDateString('id-ID',opts);
+}
+
+// Override: called after login
+function applyRoleAccessAndShow() {
+  applyRoleAccess();
+  document.getElementById('main').style.display = '';
+  document.getElementById('sidebar').style.display = '';
+  // Reset to dashboard
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-dashboard').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const dashNav = document.querySelector('.nav-item[data-roles]');
+  if(dashNav) dashNav.classList.add('active');
+}
+
+function renderAll() {
+  sinkronStokAlat();
+  renderAlat();
+  renderBahan();
+  renderStokAlat();
+  renderStokBahan();
+  renderPeminjaman();
+  renderRuang();
+  updateStatusRuangCards();
+  renderJadwal();
+  renderRekap();
+  renderCalendar();
+  renderPerawatan();
+  updateBadge();
+  // Jalankan clock & status real-time setiap detik
+  updateRealtimeClock();
+  setInterval(updateRealtimeClock, 1000);
+}
+
+// ===== SIDEBAR =====
+function toggleSidebar() {
+  sidebarOpen = !sidebarOpen;
+  const sidebar = document.getElementById('sidebar');
+  const main = document.getElementById('main');
+  if(sidebarOpen) { sidebar.classList.remove('closed'); main.classList.remove('expanded'); }
+  else { sidebar.classList.add('closed'); main.classList.add('expanded'); }
+}
+function closeSidebarMobile() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+}
+
+// ===== PAGES =====
+function showPage(id) {
+  // Check access
+  if (currentUser && !currentUser.akses.includes(id)) {
+    // Show access denied
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    let denyPage = document.getElementById('page-access-denied');
+    if (!denyPage) {
+      denyPage = document.createElement('div');
+      denyPage.className = 'page active';
+      denyPage.id = 'page-access-denied';
+      denyPage.innerHTML = `<div class="access-denied">
+        <i class="fas fa-lock"></i>
+        <h3>Akses Ditolak</h3>
+        <p>Anda tidak memiliki izin untuk mengakses halaman ini.<br>Silakan hubungi administrator.</p>
+        <button class="btn btn-primary" style="margin-top:20px" onclick="showPage('dashboard')"><i class="fas fa-home"></i> Kembali ke Dashboard</button>
+      </div>`;
+      document.querySelector('.content').appendChild(denyPage);
+    } else {
+      denyPage.classList.add('active');
+    }
+    return;
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (event && event.currentTarget) event.currentTarget.classList.add('active');
+  // Mobile: close sidebar
+  if(window.innerWidth <= 768) closeSidebarMobile();
+}
+
+// ===== RENDER FUNCTIONS =====
+function renderAlat(filterKondisi) {
+  const tbody = document.getElementById('tbody-alat');
+  let list = data.alat;
+  if (filterKondisi) list = list.filter(a => a.kondisi === filterKondisi);
+  tbody.innerHTML = list.map(a => {
+    const kondisiClass = a.kondisi==='Baik' ? 'badge-success' : a.kondisi==='Cukup Baik' ? 'badge-warning' : a.kondisi==='Rusak Ringan' ? 'badge-warning' : 'badge-danger';
+    const kondisiIcon = a.kondisi==='Baik' ? 'fa-check-circle' : a.kondisi==='Cukup Baik' ? 'fa-exclamation-circle' : a.kondisi==='Rusak Ringan' ? 'fa-wrench' : 'fa-times-circle';
+    const tgl = a.tglCekKondisi ? new Date(a.tglCekKondisi).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}) : '-';
+    return `
+    <tr>
+      <td><span class="tag tag-blue">${a.kode}</span></td>
+      <td style="font-weight:600">${a.nama}</td>
+      <td>${a.kat}</td>
+      <td>${a.total}</td>
+      <td class="${a.tersedia < a.total*0.3 ? 'stock-low' : a.tersedia < a.total*0.6 ? 'stock-medium' : 'stock-good'}">${a.tersedia}</td>
+      <td>
+        <span class="badge ${kondisiClass}" style="display:inline-flex;align-items:center;gap:5px;">
+          <i class="fas ${kondisiIcon}" style="font-size:10px;"></i> ${a.kondisi}
+        </span>
+      </td>
+      <td style="font-size:12px;color:var(--text3);">${tgl}</td>
+      <td>${a.lokasi}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-sm" style="background:#e0f2fe;color:#0369a1;border:none;" onclick="lihatKondisi(${a.id})" title="Detail Kondisi"><i class="fas fa-clipboard-check"></i></button>
+        <button class="btn btn-outline btn-sm" onclick="editAlat(${a.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAlat(${a.id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('stat-alat').textContent = data.alat.length;
+  // update ringkasan kondisi
+  document.getElementById('stat-kondisi-semua').textContent = data.alat.length;
+  document.getElementById('stat-kondisi-baik').textContent = data.alat.filter(a=>a.kondisi==='Baik').length;
+  document.getElementById('stat-kondisi-cukup').textContent = data.alat.filter(a=>a.kondisi==='Cukup Baik').length;
+  document.getElementById('stat-kondisi-ringan').textContent = data.alat.filter(a=>a.kondisi==='Rusak Ringan').length;
+  document.getElementById('stat-kondisi-berat').textContent = data.alat.filter(a=>a.kondisi==='Rusak Berat').length;
+}
+
+function renderBahan() {
+  const tbody = document.getElementById('tbody-bahan');
+  tbody.innerHTML = data.bahan.map(b => {
+    const pct = b.stok/b.min;
+    const status = b.stok <= 0 ? ['badge-danger','Habis'] : b.stok < b.min ? ['badge-warning','Hampir Habis'] : ['badge-success','Cukup'];
+    return `<tr>
+      <td><span class="tag tag-green">${b.kode}</span></td>
+      <td style="font-weight:600">${b.nama}</td>
+      <td>${b.jenis}</td>
+      <td>${b.satuan}</td>
+      <td class="${b.stok < b.min ? 'stock-low' : 'stock-good'}">${b.stok}</td>
+      <td>${b.min}</td>
+      <td><span class="badge ${status[0]}">${status[1]}</span></td>
+      <td>${b.exp || '-'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editBahan(${b.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBahan(${b.id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('stat-bahan').textContent = data.bahan.length;
+}
+
+function renderStokAlat() {
+  const tbody = document.getElementById('tbody-stok-alat');
+  tbody.innerHTML = data.alat.map(a => {
+    const dipinjam = a.total - a.tersedia;
+    const pct = (a.tersedia/a.total)*100;
+    const statusClass = pct < 30 ? 'badge-danger' : pct < 60 ? 'badge-warning' : 'badge-success';
+    const statusText = pct < 30 ? 'Kritis' : pct < 60 ? 'Terbatas' : 'Tersedia';
+    return `<tr>
+      <td style="font-weight:600">${a.nama}</td>
+      <td>${a.total}</td>
+      <td class="${pct>60?'stock-good':pct>30?'stock-medium':'stock-low'}">${a.tersedia}</td>
+      <td>${dipinjam}</td>
+      <td>0</td><td>0</td>
+      <td><span class="badge ${statusClass}">${statusText}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderStokBahan() {
+  const tbody = document.getElementById('tbody-stok-bahan');
+  tbody.innerHTML = data.bahan.map(b => {
+    const pemakaian = Math.round(b.min * 0.3);
+    const hariHabis = pemakaian > 0 ? Math.ceil(b.stok / (pemakaian/30)) : 999;
+    const status = b.stok < b.min ? ['badge-danger','Kritis'] : b.stok < b.min*1.5 ? ['badge-warning','Terbatas'] : ['badge-success','Cukup'];
+    return `<tr>
+      <td style="font-weight:600">${b.nama}</td>
+      <td>${b.satuan}</td>
+      <td class="${b.stok<b.min?'stock-low':'stock-good'}">${b.stok}</td>
+      <td>${b.min}</td>
+      <td>${pemakaian}</td>
+      <td>${hariHabis > 365 ? '>1 tahun' : hariHabis + ' hari'}</td>
+      <td><span class="badge ${status[0]}">${status[1]}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPeminjaman() {
+  const tbody = document.getElementById('tbody-pinjam');
+  tbody.innerHTML = data.peminjaman.map(p => `
+    <tr>
+      <td style="font-weight:600">${p.peminjam}<br><small style="color:var(--text3)">${p.kelas}</small></td>
+      <td>${p.alat}</td>
+      <td>${p.jumlah}</td>
+      <td>${p.tglKembali}</td>
+      <td><span class="badge ${p.status==='Dikembalikan'?'badge-success':p.status==='Terlambat'?'badge-danger':'badge-warning'}">${p.status}</span></td>
+      <td>
+        ${p.status !== 'Dikembalikan' ? `<button class="btn btn-success btn-sm" onclick="kembalikanAlat(${p.id})"><i class="fas fa-check"></i> Kembalikan</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+// ===== RUANG REAL-TIME =====
+const labInfo = {
+  'Lab A': { nama: 'Lab A - Kimia & Biologi', kapasitas: 36, icon: 'fa-flask', warna: '#0ea5e9' },
+  'Lab B': { nama: 'Lab B - Fisika',          kapasitas: 36, icon: 'fa-atom',  warna: '#8b5cf6' },
+  'Lab C': { nama: 'Lab C - Multi Fungsi',    kapasitas: 40, icon: 'fa-layer-group', warna: '#10b981' },
+};
+
+function getStatusRuangRealtime(ruangKey) {
+  const now   = new Date();
+  const today = now.toISOString().split('T')[0];
+  const hhmm  = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  const booking = data.ruang.find(r =>
+    r.ruang === ruangKey &&
+    r.tgl === today &&
+    r.status !== 'Dibatalkan' &&
+    r.jamMulai <= hhmm && hhmm <= r.jamSelesai
+  );
+  if (booking) return { status: 'Sedang Berlangsung', booking };
+  // cek booking hari ini ke depan
+  const next = data.ruang
+    .filter(r => r.ruang === ruangKey && r.tgl === today && r.status !== 'Dibatalkan' && r.jamMulai > hhmm)
+    .sort((a,b) => a.jamMulai.localeCompare(b.jamMulai))[0];
+  if (next) return { status: 'Akan Digunakan', booking: next };
+  return { status: 'Tersedia', booking: null };
+}
+
+function updateStatusRuangCards() {
+  const container = document.getElementById('status-ruang-cards');
+  if (!container) return;
+  container.innerHTML = Object.entries(labInfo).map(([key, info]) => {
+    const { status, booking } = getStatusRuangRealtime(key);
+    const isBusy   = status === 'Sedang Berlangsung';
+    const isNext   = status === 'Akan Digunakan';
+    const bg       = isBusy ? '#fef3c7' : isNext ? '#eff6ff' : '#f0fdf4';
+    const border   = isBusy ? '#fde68a' : isNext ? '#bfdbfe' : '#bbf7d0';
+    const dotColor = isBusy ? 'var(--warning)' : isNext ? 'var(--primary)' : 'var(--success)';
+    const badgeCls = isBusy ? 'badge-warning' : isNext ? 'badge-info' : 'badge-success';
+    const statusTxt= isBusy ? 'Sedang Berlangsung' : isNext ? 'Akan Digunakan' : 'Tersedia';
+    let extraInfo = '';
+    if (booking) {
+      extraInfo = `<div style="font-size:11px;color:var(--text3);margin-top:4px;">
+        <i class="fas fa-user-graduate"></i> ${booking.peminjam} &nbsp;|&nbsp;
+        <i class="fas fa-clock"></i> ${booking.jamMulai}–${booking.jamSelesai}
+        ${booking.topik ? `&nbsp;|&nbsp;<i class="fas fa-book"></i> ${booking.topik}` : ''}
+      </div>`;
+    }
+    return `<div style="padding:13px 14px;background:${bg};border-radius:10px;border:1.5px solid ${border};display:flex;justify-content:space-between;align-items:flex-start;gap:10px;transition:all 0.3s;">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:36px;height:36px;border-radius:9px;background:${info.warna};display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0;">
+          <i class="fas ${info.icon}"></i>
+        </div>
+        <div>
+          <div style="font-weight:700;color:var(--text);font-size:13px;">${info.nama}</div>
+          <div style="font-size:11.5px;color:var(--text3);">Kapasitas: ${info.kapasitas} siswa</div>
+          ${extraInfo}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;">
+        <span class="badge ${badgeCls}" style="white-space:nowrap;display:flex;align-items:center;gap:5px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:${dotColor};display:inline-block;${isBusy?'animation:pulse-dot 1s infinite':''}"></span>
+          ${statusTxt}
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateRealtimeClock() {
+  const el = document.getElementById('rt-clock');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleTimeString('id-ID');
+  updateStatusRuangCards();
+}
+
+function renderRuang() {
+  const tbody = document.getElementById('tbody-ruang');
+  if (!tbody) return;
+  const filterVal = document.getElementById('filter-status-ruang') ? document.getElementById('filter-status-ruang').value : '';
+  const now   = new Date();
+  const today = now.toISOString().split('T')[0];
+  const hhmm  = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+  // auto-compute status for each booking
+  let list = data.ruang.map(r => {
+    let s = r.status;
+    if (s !== 'Dibatalkan' && s !== 'Selesai') {
+      if (r.tgl < today) s = 'Selesai';
+      else if (r.tgl === today && r.jamMulai <= hhmm && hhmm <= r.jamSelesai) s = 'Sedang Berlangsung';
+      else if (r.tgl === today && hhmm > r.jamSelesai) s = 'Selesai';
+      else s = 'Akan Datang';
+    }
+    return { ...r, statusRT: s };
+  });
+
+  if (filterVal) list = list.filter(r => r.statusRT === filterVal);
+  list = list.sort((a,b) => (b.tgl+b.jamMulai).localeCompare(a.tgl+a.jamMulai));
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px;"><i class="fas fa-calendar-times" style="font-size:20px;margin-bottom:6px;display:block;"></i>Tidak ada data booking</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(r => {
+    const isToday = r.tgl === today;
+    const isBusy  = r.statusRT === 'Sedang Berlangsung';
+    const badgeCls = r.statusRT==='Selesai' ? 'badge-success' :
+                     r.statusRT==='Sedang Berlangsung' ? 'badge-warning' :
+                     r.statusRT==='Dibatalkan' ? 'badge-danger' : 'badge-info';
+    const tglFmt = new Date(r.tgl).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+    const rowBg = isBusy ? 'background:#fffbeb;' : isToday ? 'background:#f8faff;' : '';
+    return `<tr style="${rowBg}">
+      <td style="font-weight:600">${r.peminjam}<br><span style="font-size:11px;color:var(--text3);font-weight:400;">${r.guru||''}</span></td>
+      <td><span style="font-size:12px;font-weight:700;color:${labInfo[r.ruang]?.warna||'var(--primary)'}"><i class="fas ${labInfo[r.ruang]?.icon||'fa-door-open'}" style="margin-right:4px;"></i>${r.ruang}</span></td>
+      <td style="font-size:12px;">${tglFmt}${isToday?'<br><span style="font-size:10px;background:var(--primary);color:#fff;padding:1px 6px;border-radius:20px;">Hari Ini</span>':''}</td>
+      <td style="font-size:12px;white-space:nowrap;">${r.jamMulai} – ${r.jamSelesai}</td>
+      <td style="font-size:12px;">${r.peserta||'-'}</td>
+      <td>
+        <span class="badge ${badgeCls}" style="display:inline-flex;align-items:center;gap:4px;">
+          ${isBusy ? '<span style="width:6px;height:6px;border-radius:50%;background:var(--warning);animation:pulse-dot 1s infinite;display:inline-block;"></span>' : ''}
+          ${r.statusRT}
+        </span>
+      </td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap;">
+        ${r.statusRT !== 'Selesai' && r.statusRT !== 'Dibatalkan' ?
+          `<button class="btn btn-sm" style="background:#d1fae5;color:#065f46;border:none;" onclick="selesaikanBooking(${r.id})" title="Tandai Selesai"><i class="fas fa-check"></i></button>
+           <button class="btn btn-danger btn-sm" onclick="batalkanBooking(${r.id})" title="Batalkan"><i class="fas fa-times"></i></button>` :
+          `<button class="btn btn-sm btn-outline" onclick="deleteBookingRuang(${r.id})" title="Hapus"><i class="fas fa-trash"></i></button>`
+        }
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function selesaikanBooking(id) {
+  const r = data.ruang.find(x => x.id === id);
+  if (!r) return;
+  r.status = 'Selesai';
+  renderRuang(); updateStatusRuangCards();
+  showNotif('Booking ditandai selesai!', 'success');
+}
+
+function batalkanBooking(id) {
+  if (!confirm('Batalkan booking ini?')) return;
+  const r = data.ruang.find(x => x.id === id);
+  if (!r) return;
+  r.status = 'Dibatalkan';
+  renderRuang(); updateStatusRuangCards();
+  showNotif('Booking dibatalkan.', 'info');
+}
+
+function deleteBookingRuang(id) {
+  if (!confirm('Hapus data booking ini?')) return;
+  data.ruang = data.ruang.filter(x => x.id !== id);
+  renderRuang(); updateStatusRuangCards();
+  showNotif('Data booking dihapus.', 'info');
+}
+
+function cekKonflikBooking() {
+  const ruang    = document.getElementById('inp-ruang')?.value;
+  const tgl      = document.getElementById('inp-tgl-ruang')?.value;
+  const jamMulai = document.getElementById('inp-jam-mulai')?.value;
+  const jamSelesai = document.getElementById('inp-jam-selesai')?.value;
+  const warnEl   = document.getElementById('konflik-warning');
+  const okEl     = document.getElementById('ruang-ok-info');
+  if (!ruang || !tgl || !jamMulai || !jamSelesai) { warnEl.style.display='none'; okEl.style.display='none'; return; }
+  const konflik = data.ruang.find(r =>
+    r.ruang === ruang && r.tgl === tgl && r.status !== 'Dibatalkan' && r.status !== 'Selesai' &&
+    !(jamSelesai <= r.jamMulai || jamMulai >= r.jamSelesai)
+  );
+  if (konflik) {
+    document.getElementById('konflik-msg').textContent =
+      `${ruang} sudah dibooking oleh ${konflik.peminjam} pukul ${konflik.jamMulai}–${konflik.jamSelesai} pada tanggal tersebut.`;
+    warnEl.style.display = 'block'; okEl.style.display = 'none';
+  } else {
+    warnEl.style.display = 'none'; okEl.style.display = 'block';
+  }
+}
+
+function renderJadwal() {
+  const tbody = document.getElementById('tbody-jadwal');
+  const hariColors = {Senin:'badge-info',Selasa:'badge-success',Rabu:'badge-warning',Kamis:'badge-info',Jumat:'badge-danger'};
+  tbody.innerHTML = data.jadwal.map(j => `
+    <tr>
+      <td><span class="badge ${hariColors[j.hari]||'badge-info'}">${j.hari}</span></td>
+      <td>${j.jam}</td>
+      <td style="font-weight:600">${j.kelas}</td>
+      <td>${j.topik}</td>
+      <td>${j.ruang}</td>
+      <td>${j.guru}</td>
+    </tr>`).join('');
+}
+
+function renderRekap() {
+  const tbody = document.getElementById('tbody-rekap');
+  tbody.innerHTML = data.rekap.map((r,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td>${r.tgl}</td>
+      <td style="font-weight:600">${r.kelas}</td>
+      <td>${r.topik}</td>
+      <td>${r.guru}</td>
+      <td>${r.ruang}</td>
+      <td>${r.peserta}</td>
+      <td>${r.jam} jam</td>
+      <td><span class="badge ${r.status==='Selesai'?'badge-success':r.status==='Berjalan'?'badge-warning':'badge-danger'}">${r.status}</span></td>
+    </tr>`).join('');
+  document.getElementById('stat-praktikum').textContent = data.rekap.length;
+}
+
+function renderCalendar() {
+  const monthNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  document.getElementById('cal-month-title').textContent = monthNames[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('calendar-grid');
+  const days = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  let html = days.map(d => `<div class="cal-header">${d}</div>`).join('');
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = new Date();
+  for(let i=0;i<firstDay;i++) html += `<div class="cal-day empty"></div>`;
+  for(let d=1;d<=daysInMonth;d++) {
+    const isToday = d===today.getDate() && calMonth===today.getMonth() && calYear===today.getFullYear();
+    const hasEvent = [1,2,3,5,7,9,10,12,14,16,17,19,21,23].includes(d);
+    html += `<div class="cal-day ${isToday?'today':hasEvent?'has-event':''}" title="${hasEvent?'Ada jadwal praktikum':''}">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function prevMonth() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function nextMonth() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+
+function updateBadge() {
+  const active = data.peminjaman.filter(p => p.status !== 'Dikembalikan').length;
+  document.getElementById('badge-pinjam').textContent = active;
+  document.getElementById('stat-pinjam').textContent = active;
+}
+
+// ===== POPULATE SELECT =====
+function populateAlatSelect() {
+  const sel = document.getElementById('inp-alat-pinjam');
+  sel.innerHTML = '<option value="">-- Pilih Alat --</option>' +
+    data.alat.map(a => `<option value="${a.id}">${a.nama} (Tersedia: ${a.tersedia})</option>`).join('');
+}
+
+// ===== STOCK INFO =====
+// Sumber kebenaran tunggal: hitung dipinjam langsung dari data.peminjaman
+function hitungDipinjam(namaAlat) {
+  return data.peminjaman
+    .filter(p => p.alat === namaAlat && p.status !== 'Dikembalikan')
+    .reduce((sum, p) => sum + (parseInt(p.jumlah) || 0), 0);
+}
+
+function sinkronStokAlat() {
+  // Pastikan alat.tersedia selalu = alat.total - jumlah_aktif_dipinjam
+  data.alat.forEach(a => {
+    const dipinjam = hitungDipinjam(a.nama);
+    a.tersedia = Math.max(0, a.total - dipinjam);
+  });
+}
+
+function updateStokInfo() {
+  const alatId = parseInt(document.getElementById('inp-alat-pinjam').value);
+  const jumlah = parseInt(document.getElementById('inp-jumlah-pinjam').value) || 0;
+  const panel  = document.getElementById('stok-info');
+
+  if (!alatId) { panel.style.display = 'none'; return; }
+  const alat = data.alat.find(a => a.id === alatId);
+  if (!alat) { panel.style.display = 'none'; return; }
+
+  // Sinkronkan stok dari data peminjaman sebelum ditampilkan
+  sinkronStokAlat();
+
+  panel.style.display = 'block';
+
+  // ---- Header ----
+  const kondisiIcon  = alat.kondisi==='Baik' ? 'fa-check-circle' :
+                       alat.kondisi==='Cukup Baik' ? 'fa-exclamation-circle' :
+                       alat.kondisi==='Rusak Ringan' ? 'fa-wrench' : 'fa-times-circle';
+  const headerBg = alat.kondisi==='Baik' ? 'var(--primary)' :
+                   alat.kondisi==='Cukup Baik' ? '#d97706' :
+                   alat.kondisi==='Rusak Ringan' ? '#c2410c' : '#991b1b';
+  document.getElementById('si-header').style.background = headerBg;
+  document.getElementById('si-nama').textContent   = alat.nama;
+  document.getElementById('si-kode').textContent   = alat.kode;
+  document.getElementById('si-kat').textContent    = alat.kat;
+  document.getElementById('si-lokasi').textContent = alat.lokasi;
+  const kondBadge = document.getElementById('si-kondisi-badge');
+  kondBadge.innerHTML = `<i class="fas ${kondisiIcon}"></i> ${alat.kondisi}`;
+  kondBadge.style.background = 'rgba(255,255,255,0.22)';
+
+  // ---- Stats — dipinjam dihitung LANGSUNG dari data.peminjaman ----
+  const dipinjamAktif = hitungDipinjam(alat.nama);
+  const tersedia      = alat.tersedia; // sudah disinkron di atas
+  const sisa          = tersedia - jumlah;
+
+  document.getElementById('si-total').textContent    = alat.total;
+  document.getElementById('si-tersedia').textContent = tersedia;
+  document.getElementById('si-dipinjam').textContent = dipinjamAktif;
+  const sisaEl = document.getElementById('si-sisa');
+  sisaEl.textContent = jumlah > 0 ? sisa : '—';
+  sisaEl.style.color = jumlah > 0
+    ? (sisa < 0 ? 'var(--danger)' : sisa < 3 ? 'var(--warning)' : 'var(--success)')
+    : 'var(--primary)';
+
+  // ---- Progress bar ----
+  const pct      = alat.total > 0 ? Math.round((tersedia / alat.total) * 100) : 0;
+  const barColor = pct <= 20 ? '#ef4444' : pct <= 50 ? '#f59e0b' : '#10b981';
+  document.getElementById('si-pct-label').textContent = pct + '% tersedia';
+  const bar = document.getElementById('si-pct-bar');
+  bar.style.width      = pct + '%';
+  bar.style.background = `linear-gradient(90deg, ${barColor}, ${barColor}cc)`;
+
+  // ---- Waktu update ----
+  document.getElementById('si-waktu').textContent = new Date().toLocaleTimeString('id-ID');
+
+  // ---- Alert / validasi ----
+  const alertEl = document.getElementById('si-alert');
+  if (alat.kondisi === 'Rusak Berat') {
+    alertEl.style.cssText = 'display:block;padding:11px 14px;border-radius:0;font-size:12.5px;font-weight:600;border:1px solid;border-top:none;background:#fef2f2;border-color:#fecaca;color:var(--danger)';
+    alertEl.innerHTML = '<i class="fas fa-times-circle"></i> Alat ini tidak layak dipinjam — kondisi Rusak Berat. Hubungi laboran.';
+  } else if (tersedia === 0) {
+    alertEl.style.cssText = 'display:block;padding:11px 14px;border-radius:0;font-size:12.5px;font-weight:600;border:1px solid;border-top:none;background:#fef2f2;border-color:#fecaca;color:var(--danger)';
+    alertEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Stok habis! Semua <strong>${dipinjamAktif} unit</strong> sedang dipinjam.`;
+  } else if (jumlah > tersedia) {
+    alertEl.style.cssText = 'display:block;padding:11px 14px;border-radius:0;font-size:12.5px;font-weight:600;border:1px solid;border-top:none;background:#fef2f2;border-color:#fecaca;color:var(--danger)';
+    alertEl.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Jumlah melebihi stok! Tersedia hanya <strong>${tersedia} unit</strong>.`;
+  } else if (jumlah > 0 && sisa < 3 && sisa >= 0) {
+    alertEl.style.cssText = 'display:block;padding:11px 14px;border-radius:0;font-size:12.5px;font-weight:600;border:1px solid;border-top:none;background:#fffbeb;border-color:#fde68a;color:#92400e';
+    alertEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> Stok hampir habis. Setelah dipinjam hanya tersisa <strong>${sisa} unit</strong>.`;
+  } else if (jumlah > 0 && sisa >= 0) {
+    alertEl.style.cssText = 'display:block;padding:11px 14px;border-radius:0;font-size:12.5px;font-weight:600;border:1px solid;border-top:none;background:#f0fdf4;border-color:#bbf7d0;color:#065f46';
+    alertEl.innerHTML = `<i class="fas fa-check-circle"></i> Stok mencukupi. Setelah dipinjam akan tersisa <strong>${sisa} unit</strong>.`;
+  } else {
+    alertEl.style.display = 'none';
+  }
+
+  // ---- Peminjaman aktif untuk alat ini — langsung dari data.peminjaman ----
+  const aktifList = data.peminjaman.filter(p => p.alat === alat.nama && p.status !== 'Dikembalikan');
+  const countEl   = document.getElementById('si-aktif-count');
+  const listEl    = document.getElementById('si-aktif-list');
+  countEl.textContent = aktifList.length;
+  countEl.style.background = aktifList.length > 0 ? 'var(--warning)' : 'var(--success)';
+
+  if (aktifList.length === 0) {
+    listEl.innerHTML = `<div style="padding:12px 14px;font-size:12.5px;color:var(--text3);text-align:center;"><i class="fas fa-check-circle" style="color:var(--success);"></i> Tidak ada peminjaman aktif saat ini</div>`;
+  } else {
+    const today = new Date().toISOString().split('T')[0];
+    listEl.innerHTML = aktifList.map(p => {
+      const isLate   = p.tglKembali < today;
+      const rowBg    = isLate || p.status==='Terlambat' ? '#fef2f2' : '#fff';
+      const tglFmt   = new Date(p.tglKembali).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+      const badgeCls = isLate || p.status==='Terlambat' ? 'badge-danger' : 'badge-warning';
+      const statusTxt= isLate ? 'Terlambat' : p.status;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-top:1px solid var(--border);background:${rowBg};gap:10px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.peminjam}</div>
+          <div style="font-size:11px;color:var(--text3);">${p.kelas||''} ${p.guru ? '· '+p.guru : ''}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:11.5px;font-weight:700;color:var(--text2);">${p.jumlah} unit</div>
+          <div style="font-size:10.5px;color:${isLate?'var(--danger)':'var(--text3)'};">Kembali: ${tglFmt}</div>
+        </div>
+        <span class="badge ${badgeCls}" style="font-size:10.5px;">${statusTxt}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ===== SUBMIT FORMS =====
+function submitPeminjaman() {
+  const peminjam  = document.getElementById('inp-peminjam').value.trim();
+  const kelas     = document.getElementById('inp-kelas').value.trim();
+  const guru      = document.getElementById('inp-guru').value.trim();
+  const keperluan = document.getElementById('inp-keperluan').value.trim();
+  const alatId    = parseInt(document.getElementById('inp-alat-pinjam').value);
+  const jumlah    = parseInt(document.getElementById('inp-jumlah-pinjam').value) || 0;
+  const tglPinjam  = document.getElementById('inp-tgl-pinjam').value;
+  const tglKembali = document.getElementById('inp-tgl-kembali').value;
+  if (!peminjam||!alatId||!jumlah||!tglKembali) { showNotif('Lengkapi semua field yang wajib diisi!','error'); return; }
+
+  // Sinkron dulu sebelum cek stok
+  sinkronStokAlat();
+  const alat = data.alat.find(a => a.id === alatId);
+  if (jumlah > alat.tersedia) { showNotif('Stok tidak mencukupi!','error'); return; }
+
+  const newId = data.peminjaman.length ? Math.max(...data.peminjaman.map(p=>p.id))+1 : 1;
+  data.peminjaman.push({id:newId, peminjam, kelas, guru, keperluan, alat:alat.nama, jumlah, tglPinjam, tglKembali, status:'Dipinjam'});
+
+  // Sinkron stok dari data peminjaman (bukan mutasi manual)
+  sinkronStokAlat();
+  renderPeminjaman(); renderStokAlat(); updateBadge(); populateAlatSelect(); updateStokInfo();
+  resetFormPinjam();
+  showNotif('Peminjaman berhasil disimpan!','success');
+}
+
+function kembalikanAlat(id) {
+  const p = data.peminjaman.find(x => x.id === id);
+  if (!p) return;
+  p.status = 'Dikembalikan';
+
+  // Sinkron stok dari data peminjaman (bukan mutasi manual)
+  sinkronStokAlat();
+  renderPeminjaman(); renderStokAlat(); updateBadge(); populateAlatSelect(); updateStokInfo();
+  showNotif('Alat berhasil dikembalikan!','success');
+}
+
+function resetFormPinjam() {
+  ['inp-peminjam','inp-kelas','inp-guru','inp-keperluan','inp-jumlah-pinjam','inp-tgl-pinjam','inp-tgl-kembali'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('inp-alat-pinjam').value='';
+  document.getElementById('stok-info').style.display='none';
+}
+
+function submitPeminjamanRuang() {
+  const peminjam  = document.getElementById('inp-peminjam-ruang').value.trim();
+  const ruang     = document.getElementById('inp-ruang').value;
+  const guru      = document.getElementById('inp-guru-ruang').value.trim();
+  const topik     = document.getElementById('inp-topik-ruang').value.trim();
+  const tgl       = document.getElementById('inp-tgl-ruang').value;
+  const jamMulai  = document.getElementById('inp-jam-mulai').value;
+  const jamSelesai= document.getElementById('inp-jam-selesai').value;
+  const peserta   = document.getElementById('inp-peserta').value;
+  const ket       = document.getElementById('inp-ket-ruang').value.trim();
+  if (!peminjam || !tgl || !jamMulai || !jamSelesai) {
+    showNotif('Lengkapi nama peminjam, tanggal, dan jam!', 'error'); return;
+  }
+  if (jamMulai >= jamSelesai) {
+    showNotif('Jam selesai harus lebih besar dari jam mulai!', 'error'); return;
+  }
+  // cek konflik
+  const konflik = data.ruang.find(r =>
+    r.ruang === ruang && r.tgl === tgl && r.status !== 'Dibatalkan' && r.status !== 'Selesai' &&
+    !(jamSelesai <= r.jamMulai || jamMulai >= r.jamSelesai)
+  );
+  if (konflik) {
+    showNotif(`Konflik! ${ruang} sudah dibooking ${konflik.peminjam} pukul ${konflik.jamMulai}–${konflik.jamSelesai}`, 'error');
+    return;
+  }
+  const newId = data.ruang.length ? Math.max(...data.ruang.map(r=>r.id))+1 : 1;
+  data.ruang.push({id:newId, peminjam, ruang, guru, topik, tgl, jamMulai, jamSelesai, peserta, ket, status:'Akan Datang'});
+  renderRuang();
+  updateStatusRuangCards();
+  resetFormRuang();
+  showNotif('Booking ruang berhasil ditambahkan!', 'success');
+}
+
+function resetFormRuang() {
+  ['inp-peminjam-ruang','inp-guru-ruang','inp-topik-ruang','inp-tgl-ruang','inp-peserta','inp-ket-ruang'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  const warnEl = document.getElementById('konflik-warning');
+  const okEl   = document.getElementById('ruang-ok-info');
+  if (warnEl) warnEl.style.display = 'none';
+  if (okEl)   okEl.style.display   = 'none';
+}
+
+// ===== MODAL SAVE =====
+function saveAlat() {
+  const idVal = document.getElementById('m-id-alat').value;
+  const kode = document.getElementById('m-kode-alat').value.trim();
+  const nama = document.getElementById('m-nama-alat').value.trim();
+  if(!kode||!nama) { showNotif('Isi kode dan nama alat!','error'); return; }
+
+  const alatData = {
+    kode, nama,
+    kat: document.getElementById('m-kat-alat').value,
+    total: parseInt(document.getElementById('m-jml-alat').value)||0,
+    kondisi: document.getElementById('m-kondisi-alat').value,
+    lokasi: document.getElementById('m-lokasi-alat').value,
+    tglCekKondisi: document.getElementById('m-tgl-cek-alat').value || new Date().toISOString().split('T')[0],
+    deskripsiKondisi: document.getElementById('m-desk-kondisi-alat').value.trim()
+  };
+
+  if(idVal) {
+    // Mode edit
+    const idx = data.alat.findIndex(a => a.id === parseInt(idVal));
+    if(idx !== -1) {
+      const selisih = alatData.total - data.alat[idx].total;
+      alatData.id = data.alat[idx].id;
+      alatData.tersedia = Math.max(0, data.alat[idx].tersedia + selisih);
+      data.alat[idx] = alatData;
+      showNotif('Data alat berhasil diperbarui!','success');
+    }
+  } else {
+    // Mode tambah
+    const newId = Math.max(...data.alat.map(a=>a.id))+1;
+    alatData.id = newId;
+    alatData.tersedia = alatData.total;
+    data.alat.push(alatData);
+    showNotif('Alat berhasil ditambahkan!','success');
+  }
+
+  renderAlat(); renderStokAlat(); populateAlatSelect();
+  closeModal('modal-add-alat');
+  document.querySelectorAll('#modal-add-alat input, #modal-add-alat textarea').forEach(el=>el.value='');
+  document.getElementById('m-id-alat').value = '';
+  document.getElementById('modal-alat-title').innerHTML = '<i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Alat Baru';
+}
+
+function saveBahan() {
+  const idVal = document.getElementById('m-id-bahan').value;
+  const kode = document.getElementById('m-kode-bahan').value.trim();
+  const nama = document.getElementById('m-nama-bahan').value.trim();
+  if(!kode||!nama) { showNotif('Isi kode dan nama bahan!','error'); return; }
+
+  const bahanData = {
+    kode, nama,
+    jenis: document.getElementById('m-jenis-bahan').value,
+    satuan: document.getElementById('m-satuan-bahan').value,
+    stok: parseInt(document.getElementById('m-stok-bahan').value)||0,
+    min: parseInt(document.getElementById('m-min-bahan').value)||0,
+    exp: document.getElementById('m-exp-bahan').value
+  };
+
+  if(idVal) {
+    // Mode edit
+    const idx = data.bahan.findIndex(b => b.id === parseInt(idVal));
+    if(idx !== -1) {
+      bahanData.id = data.bahan[idx].id;
+      data.bahan[idx] = bahanData;
+      showNotif('Data bahan berhasil diperbarui!','success');
+    }
+  } else {
+    // Mode tambah
+    const newId = Math.max(...data.bahan.map(b=>b.id))+1;
+    bahanData.id = newId;
+    data.bahan.push(bahanData);
+    showNotif('Bahan berhasil ditambahkan!','success');
+  }
+
+  renderBahan(); renderStokBahan();
+  closeModal('modal-add-bahan');
+  document.querySelectorAll('#modal-add-bahan input').forEach(el=>el.value='');
+  document.getElementById('m-id-bahan').value = '';
+  document.getElementById('modal-bahan-title').innerHTML = '<i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Bahan Baru';
+}
+
+function saveJadwal() {
+  const kelas = document.getElementById('m-kelas-jadwal').value.trim();
+  if(!kelas) { showNotif('Isi kelas!','error'); return; }
+  const newId = Math.max(...data.jadwal.map(j=>j.id))+1;
+  data.jadwal.push({id:newId,hari:document.getElementById('m-hari').value,
+    jam:document.getElementById('m-jam-jadwal').value,kelas,
+    topik:document.getElementById('m-topik-jadwal').value,
+    ruang:document.getElementById('m-ruang-jadwal').value,
+    guru:document.getElementById('m-guru-jadwal').value});
+  renderJadwal();
+  closeModal('modal-add-jadwal');
+  showNotif('Jadwal berhasil ditambahkan!','success');
+}
+
+function saveRekap() {
+  const kelas = document.getElementById('m-kelas-rekap').value.trim();
+  const topik = document.getElementById('m-topik-rekap').value.trim();
+  if(!kelas||!topik) { showNotif('Isi kelas dan topik!','error'); return; }
+  const newId = Math.max(...data.rekap.map(r=>r.id))+1;
+  data.rekap.push({id:newId,
+    tgl:document.getElementById('m-tgl-rekap').value,kelas,topik,
+    guru:document.getElementById('m-guru-rekap').value,
+    ruang:document.getElementById('m-ruang-rekap').value,
+    peserta:parseInt(document.getElementById('m-peserta-rekap').value)||0,
+    jam:parseInt(document.getElementById('m-durasi-rekap').value)||1,
+    status:document.getElementById('m-status-rekap').value,
+    catatan:document.getElementById('m-catatan-rekap').value});
+  renderRekap();
+  closeModal('modal-add-rekap');
+  showNotif('Rekap berhasil ditambahkan!','success');
+}
+
+// ===== DELETE/EDIT =====
+function deleteAlat(id) {
+  if(!confirm('Hapus alat ini?')) return;
+  data.alat = data.alat.filter(a=>a.id!==id);
+  renderAlat(); renderStokAlat(); populateAlatSelect();
+  showNotif('Alat dihapus','info');
+}
+function deleteBahan(id) {
+  if(!confirm('Hapus bahan ini?')) return;
+  data.bahan = data.bahan.filter(b=>b.id!==id);
+  renderBahan(); renderStokBahan();
+  showNotif('Bahan dihapus','info');
+}
+function openAddAlat() {
+  document.getElementById('m-id-alat').value = '';
+  document.querySelectorAll('#modal-add-alat input, #modal-add-alat textarea').forEach(el=>el.value='');
+  document.getElementById('m-kat-alat').selectedIndex = 0;
+  document.getElementById('m-kondisi-alat').selectedIndex = 0;
+  document.getElementById('modal-alat-title').innerHTML = '<i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Alat Baru';
+  openModal('modal-add-alat');
+}
+
+function openAddBahan() {
+  document.getElementById('m-id-bahan').value = '';
+  document.querySelectorAll('#modal-add-bahan input').forEach(el=>el.value='');
+  document.getElementById('m-jenis-bahan').selectedIndex = 0;
+  document.getElementById('m-satuan-bahan').selectedIndex = 0;
+  document.getElementById('modal-bahan-title').innerHTML = '<i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Bahan Baru';
+  openModal('modal-add-bahan');
+}
+
+function editAlat(id) {
+  const a = data.alat.find(x => x.id === id);
+  if(!a) return;
+  document.getElementById('m-id-alat').value = a.id;
+  document.getElementById('m-kode-alat').value = a.kode;
+  document.getElementById('m-nama-alat').value = a.nama;
+  document.getElementById('m-kat-alat').value = a.kat;
+  document.getElementById('m-jml-alat').value = a.total;
+  document.getElementById('m-kondisi-alat').value = a.kondisi;
+  document.getElementById('m-lokasi-alat').value = a.lokasi;
+  document.getElementById('m-tgl-cek-alat').value = a.tglCekKondisi || '';
+  document.getElementById('m-desk-kondisi-alat').value = a.deskripsiKondisi || '';
+  document.getElementById('m-ket-alat').value = a.ket || '';
+  document.getElementById('modal-alat-title').innerHTML = '<i class="fas fa-edit" style="color:var(--primary)"></i> Edit Data Alat';
+  openModal('modal-add-alat');
+}
+
+function editBahan(id) {
+  const b = data.bahan.find(x => x.id === id);
+  if(!b) return;
+  document.getElementById('m-id-bahan').value = b.id;
+  document.getElementById('m-kode-bahan').value = b.kode;
+  document.getElementById('m-nama-bahan').value = b.nama;
+  document.getElementById('m-jenis-bahan').value = b.jenis;
+  document.getElementById('m-satuan-bahan').value = b.satuan;
+  document.getElementById('m-stok-bahan').value = b.stok;
+  document.getElementById('m-min-bahan').value = b.min;
+  document.getElementById('m-exp-bahan').value = b.exp || '';
+  document.getElementById('m-lokasi-bahan').value = b.lokasi || '';
+  document.getElementById('modal-bahan-title').innerHTML = '<i class="fas fa-edit" style="color:var(--primary)"></i> Edit Data Bahan';
+  openModal('modal-add-bahan');
+}
+
+// ===== FILTER TABLE =====
+function filterTable(input, tableId) {
+  const q = input.value.toLowerCase();
+  const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+  rows.forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function filterRekap(val) {
+  const rows = document.querySelectorAll('#tbody-rekap tr');
+  rows.forEach(r => r.style.display = (!val || r.cells[1]?.textContent.includes(val)) ? '' : 'none');
+}
+
+function showLowStock() {
+  const rows = document.querySelectorAll('#tbody-stok-bahan tr');
+  rows.forEach(r => {
+    const statusCell = r.cells[6];
+    if(statusCell) r.style.display = statusCell.textContent.includes('Kritis') ? '' : 'none';
+  });
+  showNotif('Menampilkan bahan stok kritis','info');
+}
+
+// ===== MODAL =====
+function openModal(id) { document.getElementById(id).style.display='flex'; }
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+function closeModalIfBg(e, id) { if(e.target.classList.contains('modal-overlay')) closeModal(id); }
+
+// ===== NOTIFICATION =====
+function showNotif(msg, type='info') {
+  const icon = type==='success'?'check-circle':type==='error'?'times-circle':'info-circle';
+  const n = document.createElement('div');
+  n.className = `notif ${type}`;
+  n.innerHTML = `<i class="fas fa-${icon}"></i> ${msg}`;
+  document.body.appendChild(n);
+  setTimeout(() => { n.style.opacity='0'; n.style.transition='opacity 0.4s'; setTimeout(()=>n.remove(),400); }, 2800);
+}
+
+// ===== PERAWATAN ALAT =====
+function renderPerawatan(filterStatus = '') {
+  const tbody = document.getElementById('tbody-perawatan');
+  const today = new Date().toISOString().split('T')[0];
+  let list = data.perawatan;
+  if (filterStatus) list = list.filter(p => p.status === filterStatus);
+
+  tbody.innerHTML = list.map((p, i) => {
+    const isLewat = p.tglJadwal < today && p.status !== 'Selesai' && p.status !== 'Lewat Jadwal';
+    if (isLewat) p.status = 'Lewat Jadwal';
+    const statusClass = {
+      'Terjadwal': 'badge-info',
+      'Dikerjakan': 'badge-warning',
+      'Selesai': 'badge-success',
+      'Lewat Jadwal': 'badge-danger'
+    }[p.status] || 'badge-secondary';
+    const prioritasClass = {
+      'Kritis': 'tag-red',
+      'Tinggi': 'tag-yellow',
+      'Sedang': 'tag-blue',
+      'Rendah': 'tag-green'
+    }[p.prioritas] || 'tag-blue';
+    return `<tr>
+      <td>${i + 1}</td>
+      <td style="font-weight:600">${p.alat}</td>
+      <td>${p.jenis}</td>
+      <td>${p.teknisi}</td>
+      <td>${formatTgl(p.tglJadwal)}</td>
+      <td>${formatTgl(p.tglSelesai)}</td>
+      <td><span class="tag ${prioritasClass}">${p.prioritas}</span></td>
+      <td><span class="badge ${statusClass}">${p.status}</span></td>
+      <td style="max-width:160px;font-size:12px;color:var(--text3)">${p.catatan || '-'}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-outline btn-sm" title="Update Status" onclick="openUpdateStatus(${p.id})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-sm" title="Hapus" onclick="deletePerawatan(${p.id})"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Update stats
+  const all = data.perawatan;
+  document.getElementById('stat-perawatan-terjadwal').textContent = all.filter(p => p.status === 'Terjadwal').length;
+  document.getElementById('stat-perawatan-proses').textContent = all.filter(p => p.status === 'Dikerjakan').length;
+  document.getElementById('stat-perawatan-selesai').textContent = all.filter(p => p.status === 'Selesai').length;
+  document.getElementById('stat-perawatan-lewat').textContent = all.filter(p => p.status === 'Lewat Jadwal').length;
+
+  renderPerawatanMendatang();
+  renderChartJenisPerawatan();
+  populateAlatPerawatanSelect();
+}
+
+function formatTgl(tgl) {
+  if (!tgl) return '-';
+  const d = new Date(tgl);
+  return d.toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function renderPerawatanMendatang() {
+  const today = new Date();
+  const next7 = new Date(); next7.setDate(today.getDate() + 7);
+  const todayStr = today.toISOString().split('T')[0];
+  const next7Str = next7.toISOString().split('T')[0];
+
+  const mendatang = data.perawatan.filter(p =>
+    p.tglJadwal >= todayStr && p.tglJadwal <= next7Str && p.status !== 'Selesai'
+  ).sort((a, b) => a.tglJadwal.localeCompare(b.tglJadwal));
+
+  const el = document.getElementById('list-perawatan-mendatang');
+  if (!mendatang.length) {
+    el.innerHTML = '<div style="text-align:center;color:var(--text3);padding:20px;font-size:13px;"><i class="fas fa-check-circle" style="color:var(--success);font-size:24px;display:block;margin-bottom:8px;"></i>Tidak ada perawatan mendatang</div>';
+    return;
+  }
+  el.innerHTML = mendatang.map(p => {
+    const prioritasColor = {Kritis:'var(--danger)',Tinggi:'var(--warning)',Sedang:'var(--primary)',Rendah:'var(--success)'}[p.prioritas];
+    return `<div style="padding:12px;border-radius:10px;border-left:4px solid ${prioritasColor};background:var(--bg);display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-weight:700;font-size:13px;color:var(--text)">${p.alat}</div>
+        <div style="font-size:11.5px;color:var(--text3);margin-top:2px;">${p.jenis} &bull; ${p.teknisi}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;font-weight:700;color:${prioritasColor}">${formatTgl(p.tglJadwal)}</div>
+        <div style="font-size:11px;color:var(--text3)">${p.prioritas}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderChartJenisPerawatan() {
+  const jenisCount = {};
+  data.perawatan.forEach(p => { jenisCount[p.jenis] = (jenisCount[p.jenis] || 0) + 1; });
+  const total = data.perawatan.length;
+  const colors = ['var(--primary)','var(--success)','var(--warning)','var(--danger)','#8b5cf6','#06b6d4'];
+  const el = document.getElementById('chart-jenis-perawatan');
+  el.innerHTML = Object.entries(jenisCount).map(([jenis, count], i) => {
+    const pct = total ? Math.round((count / total) * 100) : 0;
+    return `<div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px;">
+        <span style="color:var(--text2)">${jenis}</span>
+        <span style="font-weight:700;color:var(--text)">${count} &bull; ${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${colors[i % colors.length]}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function populateAlatPerawatanSelect() {
+  const sel = document.getElementById('m-alat-perawatan');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Pilih Alat --</option>' +
+    data.alat.map(a => `<option value="${a.nama}">${a.nama}</option>`).join('');
+}
+
+function savePerawatan() {
+  const alat = document.getElementById('m-alat-perawatan').value;
+  const tglJadwal = document.getElementById('m-tgl-jadwal-perawatan').value;
+  if (!alat || !tglJadwal) { showNotif('Pilih alat dan tanggal jadwal!', 'error'); return; }
+  const newId = data.perawatan.length ? Math.max(...data.perawatan.map(p => p.id)) + 1 : 1;
+  data.perawatan.push({
+    id: newId,
+    alat,
+    jenis: document.getElementById('m-jenis-perawatan').value,
+    teknisi: document.getElementById('m-teknisi-perawatan').value || '-',
+    tglJadwal,
+    tglSelesai: document.getElementById('m-tgl-selesai-perawatan').value || tglJadwal,
+    prioritas: document.getElementById('m-prioritas-perawatan').value,
+    status: 'Terjadwal',
+    catatan: document.getElementById('m-catatan-perawatan').value
+  });
+  renderPerawatan();
+  closeModal('modal-add-perawatan');
+  showNotif('Jadwal perawatan berhasil ditambahkan!', 'success');
+  document.querySelectorAll('#modal-add-perawatan input, #modal-add-perawatan textarea, #modal-add-perawatan select').forEach(el => {
+    if (el.tagName === 'SELECT') el.selectedIndex = 0; else el.value = '';
+  });
+}
+
+function openUpdateStatus(id) {
+  document.getElementById('m-id-status-perawatan').value = id;
+  const p = data.perawatan.find(x => x.id === id);
+  if (p) {
+    document.getElementById('m-update-status-perawatan').value = p.status;
+    document.getElementById('m-catatan-update-perawatan').value = p.catatan || '';
+  }
+  openModal('modal-status-perawatan');
+}
+
+function updateStatusPerawatan() {
+  const id = parseInt(document.getElementById('m-id-status-perawatan').value);
+  const p = data.perawatan.find(x => x.id === id);
+  if (!p) return;
+  p.status = document.getElementById('m-update-status-perawatan').value;
+  p.catatan = document.getElementById('m-catatan-update-perawatan').value;
+  renderPerawatan();
+  closeModal('modal-status-perawatan');
+  showNotif('Status perawatan diperbarui!', 'success');
+}
+
+function deletePerawatan(id) {
+  if (!confirm('Hapus jadwal perawatan ini?')) return;
+  data.perawatan = data.perawatan.filter(p => p.id !== id);
+  renderPerawatan();
+  showNotif('Jadwal perawatan dihapus', 'info');
+}
+
+function filterPerawatanStatus(val) {
+  renderPerawatan(val);
+}
+
+function filterKondisiAlat(val) {
+  renderAlat(val);
+  const lbl = document.getElementById('label-filter-kondisi');
+  lbl.textContent = val ? `— Filter: ${val}` : '';
+}
+
+function lihatKondisi(id) {
+  const a = data.alat.find(x => x.id === id);
+  if (!a) return;
+  const kondisiColor = a.kondisi==='Baik' ? 'var(--success)' : a.kondisi==='Cukup Baik' ? 'var(--warning)' : a.kondisi==='Rusak Ringan' ? '#f97316' : 'var(--danger)';
+  const kondisiIcon = a.kondisi==='Baik' ? 'fa-check-circle' : a.kondisi==='Cukup Baik' ? 'fa-exclamation-circle' : a.kondisi==='Rusak Ringan' ? 'fa-wrench' : 'fa-times-circle';
+  const kondisiBg = a.kondisi==='Baik' ? '#f0fdf4' : a.kondisi==='Cukup Baik' ? '#fffbeb' : a.kondisi==='Rusak Ringan' ? '#fff7ed' : '#fef2f2';
+  const tgl = a.tglCekKondisi ? new Date(a.tglCekKondisi).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) : '-';
+  const pctTersedia = a.total ? Math.round((a.tersedia/a.total)*100) : 0;
+  const pctBar = a.tersedia < a.total*0.3 ? '#ef4444' : a.tersedia < a.total*0.6 ? '#f59e0b' : '#10b981';
+  document.getElementById('modal-kondisi-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:16px;background:${kondisiBg};border-radius:12px;">
+      <div style="width:52px;height:52px;border-radius:12px;background:${kondisiColor};display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;flex-shrink:0;">
+        <i class="fas ${kondisiIcon}"></i>
+      </div>
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text);">${a.nama}</div>
+        <div style="display:flex;gap:8px;margin-top:5px;flex-wrap:wrap;">
+          <span style="font-size:11.5px;background:var(--primary-xlight);color:var(--primary);padding:2px 9px;border-radius:20px;font-weight:600;">${a.kode}</span>
+          <span style="font-size:11.5px;background:#f1f5f9;color:#475569;padding:2px 9px;border-radius:20px;font-weight:600;">${a.kat}</span>
+          <span style="font-size:11.5px;font-weight:700;color:${kondisiColor};padding:2px 9px;border-radius:20px;background:${kondisiBg};border:1px solid ${kondisiColor}30;"><i class="fas ${kondisiIcon}"></i> ${a.kondisi}</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+      <div style="background:var(--bg);border-radius:10px;padding:13px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Lokasi Penyimpanan</div>
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);"><i class="fas fa-map-marker-alt" style="color:var(--primary);margin-right:5px;"></i>${a.lokasi}</div>
+      </div>
+      <div style="background:var(--bg);border-radius:10px;padding:13px;">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px;">Tanggal Cek Kondisi</div>
+        <div style="font-size:13.5px;font-weight:700;color:var(--text);"><i class="fas fa-calendar-check" style="color:var(--primary);margin-right:5px;"></i>${tgl}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:18px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;display:flex;justify-content:space-between;">
+        <span><i class="fas fa-boxes" style="color:var(--primary)"></i> Ketersediaan Unit</span>
+        <span style="color:var(--text3);">${a.tersedia} / ${a.total} unit tersedia (${pctTersedia}%)</span>
+      </div>
+      <div style="background:var(--bg2);border-radius:20px;height:10px;overflow:hidden;">
+        <div style="width:${pctTersedia}%;height:100%;background:${pctBar};border-radius:20px;transition:width 0.5s;"></div>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text2);">Total: <strong>${a.total}</strong></span>
+        <span style="font-size:12px;color:var(--success);">Tersedia: <strong>${a.tersedia}</strong></span>
+        <span style="font-size:12px;color:var(--warning);">Dipinjam: <strong>${a.total - a.tersedia}</strong></span>
+      </div>
+    </div>
+
+    <div style="background:var(--bg);border-radius:10px;padding:14px;margin-bottom:18px;">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:6px;"><i class="fas fa-clipboard-list" style="color:var(--primary)"></i> Deskripsi & Catatan Kondisi</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.75;">${a.deskripsiKondisi || '<em style="color:var(--text3)">Belum ada catatan kondisi.</em>'}</div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+      <button class="btn btn-outline btn-sm" onclick="editKondisi(${a.id})"><i class="fas fa-edit"></i> Perbarui Kondisi</button>
+      <button class="btn btn-outline btn-sm" onclick="closeModal('modal-kondisi-alat')">Tutup</button>
+    </div>
+  `;
+  openModal('modal-kondisi-alat');
+}
+
+function editKondisi(id) {
+  closeModal('modal-kondisi-alat');
+  editAlat(id);
+}
+
+// ===== SOP TOGGLE =====
+function toggleSOP() {
+  const sop = document.getElementById('sop-peminjaman');
+  const btn = document.getElementById('btn-toggle-sop');
+  if (sop.style.display === 'none') {
+    sop.style.display = 'block';
+    btn.innerHTML = '<i class="fas fa-times"></i> Tutup SOP';
+    btn.classList.remove('btn-outline');
+    btn.classList.add('btn-primary');
+  } else {
+    sop.style.display = 'none';
+    btn.innerHTML = '<i class="fas fa-file-alt"></i> Lihat SOP';
+    btn.classList.remove('btn-primary');
+    btn.classList.add('btn-outline');
+  }
+}
+
+function toggleSOPRuang() {
+  const sop = document.getElementById('sop-peminjaman-ruang');
+  const btn = document.getElementById('btn-toggle-sop-ruang');
+  if (sop.style.display === 'none') {
+    sop.style.display = 'block';
+    btn.innerHTML = '<i class="fas fa-times"></i> Tutup SOP';
+    btn.classList.remove('btn-outline');
+    btn.classList.add('btn-primary');
+  } else {
+    sop.style.display = 'none';
+    btn.innerHTML = '<i class="fas fa-file-alt"></i> Lihat SOP';
+    btn.classList.remove('btn-primary');
+    btn.classList.add('btn-outline');
+  }
+}
+
+// ===== DASHBOARD TOGGLE =====
+function toggleSection(id) {
+  const section = document.getElementById(id);
+  const body = section.querySelector('.dashboard-section-body');
+  const icon = section.querySelector('.toggle-icon');
+  body.classList.toggle('hidden');
+  icon.classList.toggle('rotated');
+}
+
+function toggleAllSections() {
+  allSectionsOpen = !allSectionsOpen;
+  document.querySelectorAll('.dashboard-section').forEach(s => {
+    const body = s.querySelector('.dashboard-section-body');
+    const icon = s.querySelector('.toggle-icon');
+    if(allSectionsOpen) { body.classList.remove('hidden'); icon.classList.remove('rotated'); }
+    else { body.classList.add('hidden'); icon.classList.add('rotated'); }
+  });
+}
+
+function saveDashboard() {
+  const snap = {
+    waktu: new Date().toLocaleString('id-ID'),
+    totalAlat: data.alat.length,
+    totalBahan: data.bahan.length,
+    peminjamanAktif: data.peminjaman.filter(p=>p.status!=='Dikembalikan').length,
+    praktikum: data.rekap.length
+  };
+  localStorage.setItem('lab_dashboard_snap', JSON.stringify(snap));
+  showNotif('Dashboard berhasil disimpan! ' + snap.waktu, 'success');
+}
+</script>
+<!-- Modal Add Perawatan -->
+<div class="modal-overlay" id="modal-add-perawatan" style="display:none" onClick="closeModalIfBg(event,'modal-add-perawatan')">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-header">
+      <h3><i class="fas fa-plus" style="color:var(--primary)"></i> Tambah Jadwal Perawatan</h3>
+      <button class="modal-close" onClick="closeModal('modal-add-perawatan')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nama Alat</label>
+        <select id="m-alat-perawatan">
+          <option value="">-- Pilih Alat --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jenis Perawatan</label>
+        <select id="m-jenis-perawatan">
+          <option>Kalibrasi</option>
+          <option>Pembersihan</option>
+          <option>Penggantian Komponen</option>
+          <option>Perbaikan</option>
+          <option>Inspeksi Rutin</option>
+          <option>Pelumasan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Teknisi / PIC</label>
+        <input type="text" id="m-teknisi-perawatan" placeholder="Nama teknisi atau penanggung jawab">
+      </div>
+      <div class="form-group">
+        <label>Prioritas</label>
+        <select id="m-prioritas-perawatan">
+          <option>Rendah</option>
+          <option>Sedang</option>
+          <option>Tinggi</option>
+          <option>Kritis</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Jadwal</label>
+        <input type="date" id="m-tgl-jadwal-perawatan">
+      </div>
+      <div class="form-group">
+        <label>Target Selesai</label>
+        <input type="date" id="m-tgl-selesai-perawatan">
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Catatan / Deskripsi Pekerjaan</label>
+        <textarea id="m-catatan-perawatan" placeholder="Deskripsi pekerjaan perawatan..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onClick="savePerawatan()"><i class="fas fa-save"></i> Simpan</button>
+      <button class="btn btn-outline" onClick="closeModal('modal-add-perawatan')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Update Status Perawatan -->
+<div class="modal-overlay" id="modal-status-perawatan" style="display:none" onClick="closeModalIfBg(event,'modal-status-perawatan')">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3><i class="fas fa-edit" style="color:var(--primary)"></i> Update Status Perawatan</h3>
+      <button class="modal-close" onClick="closeModal('modal-status-perawatan')"><i class="fas fa-times"></i></button>
+    </div>
+    <input type="hidden" id="m-id-status-perawatan">
+    <div class="form-grid">
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Status Perawatan</label>
+        <select id="m-update-status-perawatan">
+          <option>Terjadwal</option>
+          <option>Dikerjakan</option>
+          <option>Selesai</option>
+          <option>Lewat Jadwal</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:1/-1">
+        <label>Catatan Update</label>
+        <textarea id="m-catatan-update-perawatan" placeholder="Catatan perkembangan pekerjaan..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" onClick="updateStatusPerawatan()"><i class="fas fa-check"></i> Update</button>
+      <button class="btn btn-outline" onClick="closeModal('modal-status-perawatan')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Detail Kondisi Alat -->
+<div class="modal-overlay" id="modal-kondisi-alat" style="display:none" onClick="closeModalIfBg(event,'modal-kondisi-alat')">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3><i class="fas fa-clipboard-check" style="color:var(--primary)"></i> Detail Kondisi Alat</h3>
+      <button class="modal-close" onClick="closeModal('modal-kondisi-alat')"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="modal-kondisi-body"></div>
+  </div>
+</div>
+
+</body>
+</html>
